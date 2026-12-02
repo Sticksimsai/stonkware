@@ -85,7 +85,7 @@ export async function feeSplitterUpkeep() {
       await db.update(D).set({ state: "DISTRIBUTED", transferTx: r.transferTx, distributeTx: r.distributeTx, toFlagship: r.toFlagship.toString(), toPlatform: r.toPlatform.toString(), doneAt: new Date() }).where(eq(D.id, open.id));
       if (r.toFlagship > 0n) {
         const usd = Number(r.toFlagship) / 1e6;
-        await creditFlagship(Math.round((usd / (await solPrice())) * 1e9), `$${usd.toFixed(2)} USDC: ${flagshipSharePct()}% of Hypeware's revenue, paid on-chain by the FeeSplitter`, r.distributeTx);
+        await creditFlagship(Math.round((usd / (await solPrice())) * 1e9), `$${usd.toFixed(2)} USDC: ${flagshipSharePct()}% of Stonkware's revenue, paid on-chain by the FeeSplitter`, r.distributeTx);
       }
       stats = null;
     } catch (e) {

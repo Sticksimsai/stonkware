@@ -1,4 +1,4 @@
-# Hypeware on Hyperliquid: migration plan
+# Stonkware on Hyperliquid: migration plan
 
 **Status:** All five phases built. Each one is off until configured: bridge `HL_BRIDGE`, trading `HL_TRADING`, payments `HL_PAYMENTS`, FeeSplitter `FEE_SPLITTER_ADDRESS`. The contract is not deployed yet; it needs an audit before mainnet.
 **Decision so far:** tokens keep launching on **Solana** (StonkFun). Hyperliquid becomes the **tech chain**: the treasury, agent trading, customer payments and platform contracts move there.

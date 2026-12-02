@@ -12,8 +12,8 @@ interface IERC20 {
     function approve(address spender, uint256 amount) external returns (bool);
 }
 
-/// @title Hypeware FeeSplitter
-/// @notice Splits Hypeware's platform revenue (USDC on HyperEVM) between the flagship company and the platform,
+/// @title Stonkware FeeSplitter
+/// @notice Splits Stonkware's platform revenue (USDC on HyperEVM) between the flagship company and the platform,
 /// in public and by fixed rules:
 ///  - `distribute` can be called by anyone and only ever pays the two configured recipients.
 ///  - The flagship's share is deposited straight into its HyperCore spot balance (where its agent works).
