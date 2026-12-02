@@ -268,3 +268,12 @@ print StonkFun's raw pricing response).
 
 **Back up `VAULT_KEY`, `.env`, `.env.local` and the database off the server.** If the server is deleted without them,
 every company treasury is lost for good.
+
+## Fresh start (clear every launch and the main token)
+Archives every company, removes the flagship tag, stops all agents and closes offers. Nothing is deleted: treasury keys stay in the database, and any company can come back with `npm run company -- restore <slug>`.
+```bash
+cd /home/firmware/app
+sudo -u firmware npm run company -- archive-all          # dry run: lists what would be archived
+sudo -u firmware npm run company -- archive-all --yes    # do it
+```
+The site shows no launches and no token within ~30 seconds.

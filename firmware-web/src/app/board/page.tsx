@@ -35,13 +35,12 @@ function match(e: FeedItem, f: Filter) {
 
 function Who({ e, light = false }: { e: FeedItem; light?: boolean }) {
   return (
-    <Link href={e.flagship ? "/token" : `/c/${e.slug}`} className="flex min-w-0 items-center gap-2" onClick={(ev) => ev.stopPropagation()}>
+    <Link href={`/c/${e.slug}`} className="flex min-w-0 items-center gap-2" onClick={(ev) => ev.stopPropagation()}>
       {e.companyId && <Avatar id={e.companyId} ticker={e.ticker ?? "?"} hasImage={!!e.hasImage} size={26} />}
       <span className="min-w-0">
         <span className={`block truncate font-pixel text-[11px] uppercase ${light ? "text-ink" : "text-cream"}`}>${e.ticker}</span>
         <span className={`block truncate font-mono text-[10px] ${light ? "text-ink/60" : "text-mute"}`}>{e.name}</span>
       </span>
-      {e.flagship ? <span className="ml-1 border border-lime/60 px-1 font-pixel text-[8px] uppercase text-lime">flagship</span> : null}
     </Link>
   );
 }

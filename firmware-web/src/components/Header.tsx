@@ -3,10 +3,10 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { WalletButton } from "./WalletButton";
 import XIcon from "./XIcon";
-import FlagshipChip from "./FlagshipChip";
 import { X_HANDLE, X_URL } from "@/lib/social";
 import { useConfig } from "@/lib/config";
 import { useApi } from "@/lib/hooks";
+import { useScroll } from "./fx";
 import type { Stats } from "@/lib/types";
 
 const NAV = [
@@ -31,8 +31,10 @@ export default function Header() {
   const path = usePathname();
   const cfg = useConfig();
   const mode = cfg?.mode;
+  const { p, away } = useScroll();
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-line bg-ink/90 backdrop-blur">
+    <header className={`hdr sticky top-0 z-40 border-b-2 border-line bg-ink/90 backdrop-blur ${away ? "away" : ""}`}>
+      <div aria-hidden className="hdr-progress" style={{ "--p": p } as React.CSSProperties} />
       {mode === "mock" && (
         <div className="border-b-2 border-line bg-red/10 py-1 text-center font-pixel text-[10px] uppercase tracking-widest text-red">
           mock mode · no real transactions · fees are simulated
@@ -43,13 +45,12 @@ export default function Header() {
           live on devnet · test SOL only · <a href="https://faucet.solana.com" target="_blank" rel="noreferrer" className="underline">get devnet SOL</a>
         </div>
       )}
-      <div className="wrap flex h-16 items-center gap-4 lg:gap-6">
+      <div className="hdr-row wrap flex h-16 items-center gap-4 lg:gap-6">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img src="/brand/mark.png" alt="Hypeware" width={32} height={32} className="breathe h-8 w-8 transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110" />
           <span className="glow hidden font-pixel text-[14px] tracking-wider text-cream sm:inline md:hidden lg:inline">HYPEWARE</span>
         </Link>
-        {cfg?.flagship && <FlagshipChip ticker={cfg.flagship.ticker} live={cfg.flagship.live} active={path.startsWith("/token")} />}
         <nav className="hidden items-center gap-6 border-l-2 border-line pl-6 md:flex">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} className={`whitespace-nowrap font-pixel text-[11px] uppercase tracking-wider transition-colors ${path.startsWith(n.href) ? "glow text-cream" : "text-mute hover:text-cream"}`}>

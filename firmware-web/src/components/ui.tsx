@@ -7,6 +7,7 @@ import { ago, short } from "@/lib/units";
 import type { FeedItem } from "@/lib/types";
 import PixelIcon, { type IconName } from "./PixelIcon";
 import { CountUp } from "./motion";
+import { useInView } from "@/lib/hooks";
 
 export function Avatar({ id, ticker, hasImage, size = 40 }: { id: string; ticker: string; hasImage: boolean; size?: number }) {
   return hasImage ? (
@@ -35,13 +36,17 @@ export function Stat({ label, value, format, hint, icon }: { label: string; valu
 }
 
 export function SectionTitle({ children, icon, right }: { children: React.ReactNode; icon?: IconName; right?: React.ReactNode }) {
+  const [ref, seen] = useInView<HTMLDivElement>();
   return (
-    <div className="mb-4 flex items-end justify-between gap-4">
-      <h2 className="flex items-center gap-2.5 font-pixel text-[13px] uppercase tracking-wider text-cream">
-        {icon && <PixelIcon name={icon} size={16} className="bob" />}
-        <span className="glow">{children}</span>
-      </h2>
-      {right}
+    <div ref={ref} className="mb-4">
+      <div className="flex items-end justify-between gap-4">
+        <h2 className="flex items-center gap-2.5 font-pixel text-[13px] uppercase tracking-wider text-cream">
+          {icon && <PixelIcon name={icon} size={16} className="bob" />}
+          <span className="glow">{children}</span>
+        </h2>
+        {right}
+      </div>
+      <div aria-hidden className={`st-line ${seen ? "in" : ""}`} />
     </div>
   );
 }

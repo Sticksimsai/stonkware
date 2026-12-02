@@ -9,6 +9,7 @@ import "./globals.css";
 import Providers from "@/components/Providers";
 import Header from "@/components/Header";
 import BootScreen from "@/components/BootScreen";
+import { Spotlight } from "@/components/fx";
 import { ConfigProvider } from "@/lib/config";
 import { X_HANDLE, X_URL } from "@/lib/social";
 
@@ -28,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ConfigProvider>
           <Providers>
             <BootScreen />
+            <Spotlight />
             <div className="sweep" aria-hidden />
             <Header />
             <main>{children}</main>
