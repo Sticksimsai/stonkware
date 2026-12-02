@@ -62,7 +62,7 @@ set_env CLAIM_EVERY_MIN "120"
 set_env VANITY_MINTS "1"
 del_env VANITY_ANY_CLUSTER
 del_env PRINTFUL_CONFIRM   # default on mainnet: real orders are submitted for printing
-[ "$PUBLIC_RPC" = "$RPC" ] && [[ "$RPC" == *api-key* || "$RPC" == *helius* ]] && warn "The website will use your RPC URL too (it's visible in the browser). Restrict that key to hypeware.fun in your RPC dashboard, or pass PUBLIC_RPC separately."
+[ "$PUBLIC_RPC" = "$RPC" ] && [[ "$RPC" == *api-key* || "$RPC" == *helius* ]] && warn "The website will use your RPC URL too (it's visible in the browser). Restrict that key to stonkware.com in your RPC dashboard, or pass PUBLIC_RPC separately."
 
 if [[ -n "$CARRY_FROM" && "$CARRY_FROM" != "$(get_env DATABASE_URL)" ]]; then
   say "Carrying over the vanity pool and the flagship from ${CARRY_FROM#file:}"

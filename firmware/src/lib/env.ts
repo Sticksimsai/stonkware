@@ -19,7 +19,7 @@ export const env = {
   vaultKey: str("VAULT_KEY"),
   platformFeeWallet: str("PLATFORM_FEE_WALLET"),
   siteUrl: str("NEXT_PUBLIC_SITE_URL", "http://localhost:3000"),
-  /** Public website (frontend) URL — where storefronts and company pages live, e.g. https://hypeware.fun. */
+  /** Public website (frontend) URL — where storefronts and company pages live, e.g. https://stonkware.com. */
   appUrl: str("APP_URL", str("NEXT_PUBLIC_SITE_URL", "http://localhost:3000")),
   pinataJwt: str("PINATA_JWT"),
   /** Stonkware's Meteora DBC config key (created once with `npm run meteora:config`). Only for LAUNCH_VENUE=meteora. */

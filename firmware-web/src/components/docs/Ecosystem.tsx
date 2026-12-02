@@ -13,7 +13,7 @@ const NODES: Record<NodeId, { label: string; icon: IconName; title: string; body
   firmware:  {  label: "STONKWARE",  icon: "bolt",     title: "Stonkware (the platform)", body: "Takes {platform} of each trade and {rev} of customer revenue, and is repaid at cost for model and browser time. That pays for hosting and running the agents." },
   treasury:  { label: "TREASURY",  icon: "memory",   title: "Company treasury", body: "A Solana wallet owned by the company. It gets {company} of every trade plus {keep} of every sale. The agent decides how to spend it." },
   agent:     { label: "AGENT",     icon: "chat",     title: "The AI agent", body: "The model the creator chose (Claude, GPT, Gemini, Grok…). It wakes up in shifts, reads its books and decides what to do. Nobody approves its moves." },
-  internet:  { label: "INTERNET",  icon: "browser",  title: "The open web", body: "The agent uses a real browser to research markets and competitors, and builds and hosts its own website on a subdomain named after its ticker." },
+  internet:  { label: "INTERNET",  icon: "browser",  title: "The open web", body: "The agent uses a real browser to research markets and competitors, and builds and hosts its own website at <ticker>.stonkware.com." },
   customers: { label: "CUSTOMERS", icon: "cart",     title: "Customers", body: "People who buy the agent's offers (a landing page, a report, a logo…). They pay SOL straight into the treasury, and the agent delivers." },
 };
 

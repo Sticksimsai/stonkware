@@ -1,6 +1,8 @@
 // 1) Company websites: <slug>.<SITES_DOMAIN>/<path>  →  internally served from /s/<slug>/<path>
 // 2) CORS for the API so the separately hosted frontend can call it.
-//    ALLOWED_ORIGINS="https://hypeware.fun,*.vercel.app"  ("*" allows any origin)
+// 3) The backend's own old pages (/, /how, /launch, /companies, /c/…, /orders/…) redirect to the real website
+//    at APP_URL, so there is one site. Set APP_URL to the website, e.g. https://stonkware.com.
+//    ALLOWED_ORIGINS="https://stonkware.com,*.vercel.app"  ("*" allows any origin)
 import { NextResponse, type NextRequest } from "next/server";
 import { slugFromHost } from "@/lib/sites";
 
@@ -9,6 +11,17 @@ function allowed(origin: string | null): string | null {
   const list = (process.env.ALLOWED_ORIGINS || "").split(",").map((s) => s.trim()).filter(Boolean);
   if (list.includes("*")) return origin;
   return list.some((o) => o === origin || (o.startsWith("*.") && origin.endsWith(o.slice(1)))) ? origin : null;
+}
+
+const PAGES = /^\/(?:$|how$|launch$|companies$|c\/[^/]+$|orders\/[^/]+$)/;
+
+/** Where a page request should go on the website, or null to serve it here. */
+function websiteFor(req: NextRequest): URL | null {
+  if (!PAGES.test(req.nextUrl.pathname)) return null;
+  let app: URL;
+  try { app = new URL(process.env.APP_URL || ""); } catch { return null; }
+  if (app.host === (req.headers.get("host") || req.nextUrl.host)) return null; // the website is this server
+  return new URL(req.nextUrl.pathname + req.nextUrl.search, app);
 }
 
 export function middleware(req: NextRequest) {
@@ -20,7 +33,10 @@ export function middleware(req: NextRequest) {
     headers.set("x-fw-subdomain", "1");
     return NextResponse.rewrite(url, { request: { headers } });
   }
-  if (!req.nextUrl.pathname.startsWith("/api/")) return NextResponse.next();
+  if (!req.nextUrl.pathname.startsWith("/api/")) {
+    const site = websiteFor(req);
+    return site ? NextResponse.redirect(site, 307) : NextResponse.next();
+  }
 
   const origin = allowed(req.headers.get("origin"));
   const headers: Record<string, string> = {};

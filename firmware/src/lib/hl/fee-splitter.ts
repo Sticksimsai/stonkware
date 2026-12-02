@@ -35,7 +35,7 @@ function evm() {
 export const evmUnits = (usdc: number) => BigInt(Math.floor(usdc * 1e6 + 1e-6));
 export const unitsToAmount = (u: bigint) => (Number(u) / 1e6).toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
 /** bytes32 ref for distribute(): ties the on-chain event to our row. */
-export const refFor = (id: string) => keccak256(toHex(`hypeware:fees:${id}`));
+export const refFor = (id: string) => keccak256(toHex(`stonkware:fees:${id}`));
 
 let stats: { at: number; v: Awaited<ReturnType<typeof readStats>> } | null = null;
 async function readStats() {

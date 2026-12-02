@@ -6,7 +6,7 @@ import { isAddress } from "viem";
 export type Hex = `0x${string}`;
 
 /** Name the API wallet is approved under. Re-approving the same name replaces the previous one. */
-export const AGENT_NAME = "hypeware";
+export const AGENT_NAME = "stonkware";
 
 export type HlIntent =
   /** Approve the company's own stored API wallet (never an arbitrary address). */

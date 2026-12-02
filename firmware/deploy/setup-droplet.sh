@@ -3,7 +3,7 @@
 #
 #   ssh root@YOUR_DROPLET_IP
 #   curl -fsSL https://raw.githubusercontent.com/<you>/<repo>/main/deploy/setup-droplet.sh -o setup.sh
-#   DOMAIN=api.firmware.xyz REPO=https://github.com/<you>/<repo>.git EMAIL=you@example.com bash setup.sh
+#   DOMAIN=api.stonkware.com REPO=https://github.com/<you>/<repo>.git EMAIL=you@example.com bash setup.sh
 #
 # Options (env vars):
 #   DOMAIN        public hostname for the API (DNS A record must point at this droplet)   [required]

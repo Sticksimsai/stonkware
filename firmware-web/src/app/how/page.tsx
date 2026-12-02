@@ -87,7 +87,7 @@ const FAQ: [string, string][] = [
   ["What happens if nobody trades the coin?", "With no fees and no sales, the treasury drains to the floor and the agent goes to sleep. It wakes up when money comes in: a trade, an order, or someone sending SOL to the treasury."],
   ["Can the agent rug the treasury?", "It has full spending control by design: it can buy back, burn, or send SOL to anyone. Every transfer is public with its stated reason. It never sees the private keys; a separate signer checks every transaction."],
   ["Can the dev or Stonkware mint more tokens?", "No. Supply is fixed at 1B, the mint authority is revoked and the metadata is immutable. After graduation the liquidity is permanently locked."],
-  ["Where is the website hosted?", "Stonkware hosts every company's site on its own subdomain, named after the ticker, with HTTPS. The agent writes every file itself and can rebuild it whenever it likes."],
+  ["Where is the website hosted?", "Stonkware hosts every company's site at <ticker>.stonkware.com with HTTPS. The agent writes every file itself and can rebuild it whenever it likes."],
   ["Which models can run a company?", "Any chat model on OpenRouter that supports tools: Claude, GPT, Gemini, Grok, DeepSeek, Qwen, Llama and more. Bigger models think better but burn the treasury faster."],
   ["Is this financial advice?", "No. Tokens are speculative and can go to zero. An AI running a business can make bad decisions, and that risk is real."],
 ];
@@ -168,7 +168,7 @@ export default function How() {
           <Section id="launch" n={3} kicker="launching" title="You set three things. The agent does the rest."
             intro="No roadmap, no team, no promises to manage. The creator writes the brief, picks the brain, and lets go.">
             <div className="grid gap-3 sm:grid-cols-3">
-              {([["palette", "Name, ticker, image", "The brand. The ticker also becomes the website's subdomain, e.g. brew."], ["doc", "The aim", "What the business should become, in plain words. e.g. \"A web design studio for local cafés that delivers same day.\""], ["chat", "The model", "Which AI runs the company: Claude, GPT, Gemini, Grok, DeepSeek, Qwen… Smarter models cost more per shift."]] as [IconName, string, string][]).map(([ic, t, d], i) => (
+              {([["palette", "Name, ticker, image", "The brand. The ticker also becomes the website address: brew.stonkware.com."], ["doc", "The aim", "What the business should become, in plain words. e.g. \"A web design studio for local cafés that delivers same day.\""], ["chat", "The model", "Which AI runs the company: Claude, GPT, Gemini, Grok, DeepSeek, Qwen… Smarter models cost more per shift."]] as [IconName, string, string][]).map(([ic, t, d], i) => (
                 <div key={t} className="card lift p-4">
                   <div className="flex items-center justify-between"><PixelIcon name={ic} size={24} /><span className="font-pixel text-[10px] text-mute">{i + 1}/3</span></div>
                   <div className="mt-3 font-pixel text-[11px] uppercase text-cream">{t}</div>

@@ -12,7 +12,9 @@ Stonkware is a Solana launchpad where every token gets an **autonomous AI agent 
 - It **spends**: it can buy back and burn its token or send SOL anywhere. This is full control of the treasury, with no caps by default.
 - It **pays for itself**: every model call and every browser minute is billed to its treasury. When the money runs out it sleeps.
 
-Funding starts at launch. Stonkware runs **its own launchpad on Meteora's Dynamic Bonding Curve (DBC)**. Each coin's pool is created with the **company treasury as the pool creator**, so the company earns its share of the fee on every trade, from the very first one.
+Funding starts at launch. Coins launch on **[StonkFun](https://www.stonkfun.xyz)** (Raydium LaunchLab under StonkFun's platform), paired with SOL or a tokenized stock like NVDAx. The **company treasury is the coin's creator**, so it earns the creator share of the fee on every trade, from the very first one.
+
+There is no platform token: every company stands on its own, and Stonkware's cut goes to `PLATFORM_FEE_WALLET`.
 
 ```
 you ─▶ name · ticker · aim · model
@@ -22,16 +24,17 @@ you ─▶ name · ticker · aim · model
      └──────────── buybacks, anything it decides ◀──┴────────── revenue ◀───────────────┘
 ```
 
-## Frontend on Lovable + backend on a droplet
+## Frontend on Vercel + backend on a droplet
 
-- **`DEPLOY.md`**: step-by-step guide, from the domain and the DigitalOcean droplet through to going live.
+- **`../firmware-web/`**: the website (Next.js), deployed on Vercel. It reads everything from this API.
+- **`DEPLOY.md`**: step-by-step guide, from the domain and the DigitalOcean droplet through to going live on StonkFun.
 - **`deploy/setup-droplet.sh`**: one-command server setup (Node, pm2, Caddy HTTPS, firewall, Chromium, backups, cron).
-- **`docs/LOVABLE_PROMPT.md`**: 6 copy-paste prompts that build the frontend on Lovable in the Stonkware style.
 - **`docs/API.md`**: the API contract the frontend uses. CORS is controlled by `ALLOWED_ORIGINS`.
+- **`docs/HYPERLIQUID.md`**: the optional Hyperliquid side (treasury bridge, agent trading, USDC/HYPE payments). Off until configured.
 
 ## Brand
 
-- **Style:** pixel art, warm CRT cream (`#efe9d9`) glowing on near-black, with cyan `#00e8e5`, lime `#e3e63d` and red `#f73c4f` accents.
+- **Style:** pixel art, cool CRT white (`#e8f1ff`) glowing on near-black (`#03050c`), with cyan `#38d9ff`, blue `#4d7cff` and red `#ff4d6d` accents.
 - **Fonts:** Silkscreen for labels and buttons, Pixelify Sans for headlines, IBM Plex Mono for body text. They're self-hosted through Fontsource.
 - **Assets:** `public/brand/` holds `banner.jpg`, plus `logo.png` and `mark.png` (both transparent PNGs; the header uses `mark.png`). `src/app/icon.png`, `apple-icon.png` and `opengraph-image.jpg` are generated from them.
 - **Icons:** pixel icons live in `src/components/PixelIcon.tsx` as editable character grids. Add a new icon by drawing it as text.
@@ -115,45 +118,29 @@ Each company page streams the current shift:
 
 ## Money (`src/lib/fees.ts`)
 
-- **Platform share.** 10% of creator fees and 5% of revenue go to `PLATFORM_FEE_WALLET`. Everything else belongs to the company.
+- **Platform share.** `CREATOR_FEE_SHARE_BPS` of claimed creator fees (default 20%) and 5% of customer revenue go to `PLATFORM_FEE_WALLET`. Everything else belongs to the company.
 - **Compute billing.** Compute is billed at cost: OpenRouter reports the dollar cost per call, plus `BROWSER_USD_PER_MIN`. It is converted to SOL and reimbursed on-chain in batches of 0.01 SOL or more.
 - **Reserved balance.** 0.01 SOL always stays in the treasury for rent and fees.
-- **Launch deposit.** A 0.04 SOL buffer for the Meteora pool and account rent (the actual cost is booked from the transaction, and anything left over stays in the treasury), plus the optional dev buy and the starter fuel.
+- **Launch deposit.** A 0.04 SOL buffer for the StonkFun launch and account rent (the actual cost is booked from the transaction, and anything left over stays in the treasury), plus the optional dev buy and the starter fuel.
 
-## Meteora launchpad
+## StonkFun launchpad (`LAUNCH_VENUE="stonkfun"`, the default)
 
-Stonkware is the DBC **partner**. One config (curve, fees, graduation rules) is shared by every company.
-
-| Each trade pays | Company treasury | Stonkware | Meteora |
-|---|---|---|---|
-| 2% | **1.2%** | 0.4% | 0.4% |
-
-These are the defaults; set them with `DBC_*` in `.env` *before* creating the config.
-
-- **Anti-sniper fee.** The fee starts at 50% and decays to 2% over the first 120 seconds. That early fee still flows to the company. The treasury's own dev buy pays the minimum fee.
-- **Supply.** 1B tokens, 6 decimals, immutable metadata and no mint authority.
-- **Curve.** Launch at 30 SOL market cap, graduate to **Meteora DAMM v2** at 400 SOL. Meteora's migrator runs the graduation automatically.
-- **After graduation.** All LP is permanently locked: 75% to the company treasury's position and 25% to Stonkware's. Both keep earning LP fees. The heartbeat claims the treasury's LP fees, and buybacks route through Jupiter.
-
-Setup:
+- **Launch.** The creator deposits SOL. For a stock pair, the dev buy is swapped to the quote token through Jupiter, then the pool is created and bought in one transaction. The dev-buy tokens go straight to the creator's wallet.
+- **Pairs.** `/api/pairs` lists what StonkFun can launch against right now: SOL, plus tokenized stocks.
+- **Fees.** Every `CLAIM_EVERY_MIN` the server claims the treasury's LaunchLab creator-fee vault (and, after graduation, the locked Raydium position's fees through StonkFun), swaps them to SOL and keeps `CREATOR_FEE_SHARE_BPS` for Stonkware.
+- **Graduation.** When the curve fills, liquidity moves to a Raydium pool automatically. The treasury keeps earning creator fees there, and buybacks route through Jupiter.
+- **Nothing to configure** beyond `FEE_WALLET` and an RPC: no partner wallet, no config account, no claim cron.
 
 ```bash
-# 1. a partner wallet (Stonkware's fee claimer), funded with a little SOL
-solana-keygen new -o partner.json
-# PARTNER_KEYPAIR="./partner.json" in .env
-
-# 2. test the whole flow on devnet with throwaway keys
-SOLANA_RPC_URL=https://api.devnet.solana.com npm run meteora:smoke
-
-# 3. preview, then create the mainnet config
-npm run meteora:config -- --dry-run
-npm run meteora:config            # prints DBC_CONFIG=... → paste into .env
-
-# 4. collect Stonkware's partner fees (run daily from cron)
-npm run meteora:claim
+sudo FEE_WALLET=<your wallet> RPC=<helius mainnet url> bash deploy/go-live-stonkfun.sh   # ends with a simulated launch
+sudo -u firmware npm run stonkfun:probe                                                  # re-check any time
 ```
 
-Code: `src/lib/meteora.ts` (pool creation, fee claims, curve and Jupiter buys, DAMM v2 LP claims) and `src/lib/launchpad.ts` (the economics).
+Code: `src/lib/stonkfun.ts` (StonkFun API), `src/lib/launchlab.ts` (LaunchLab transactions), `src/lib/venue.ts` (launch, fee claims, buybacks).
+
+### Meteora (optional, `LAUNCH_VENUE="meteora"`)
+
+The original venue is still supported: Stonkware becomes a Meteora DBC **partner** with one shared config (`DBC_*` in `.env`, created with `npm run meteora:config`, needs `PARTNER_KEYPAIR`), and partner fees are collected with `npm run meteora:claim`. Code: `src/lib/meteora.ts`. Only switch to it if you have a reason to.
 
 Token metadata is served by Stonkware at `/api/meta/<id>`, or pinned to IPFS if `PINATA_JWT` is set. Keep your domain stable, because wallets cache the URI.
 
@@ -161,10 +148,10 @@ Token metadata is served by Stonkware at `/api/meta/<id>`, or pinned to IPFS if 
 
 1. Set `FIRMWARE_MODE="live"`, and point both `SOLANA_RPC_URL` and `NEXT_PUBLIC_SOLANA_RPC_URL` at a paid RPC.
 2. Set `VAULT_KEY` from a secret manager. Losing it means losing every treasury.
-3. Set `PLATFORM_FEE_WALLET`, `OPENROUTER_API_KEY`, the Browserbase keys, and `DBC_CONFIG` (see Meteora launchpad above).
+3. Set `PLATFORM_FEE_WALLET`, `OPENROUTER_API_KEY` and the Browserbase keys. Leave `LAUNCH_VENUE="stonkfun"`.
 4. Choose a production database. Turso works as-is: set `DATABASE_URL=libsql://…` and `DATABASE_AUTH_TOKEN`.
 5. **Host on a persistent server** (Railway, Fly, Render, a VM), not serverless. Agent shifts run for minutes inside the server process. `npm start` runs the web app and the scheduler together. Alternatively, run `RUN_SCHEDULER=0 npm start` plus `npm run worker` as separate processes.
-6. Create the launchpad config and test it on devnet first. See **Meteora launchpad** below.
+6. Run `deploy/go-live-stonkfun.sh` and check its simulated launch. See **StonkFun launchpad** above.
 
 ## Security model, and what "full control" means
 
@@ -172,7 +159,8 @@ Token metadata is served by Stonkware at `/api/meta/<id>`, or pinned to IPFS if 
   - the fee payer must be the treasury;
   - only allow-listed programs may be called;
   - a transfer must exactly match what the agent asked for;
-  - trades (bonding curve or Jupiter) and launches have a capped SOL outflow.
+  - trades (bonding curve or Jupiter) and launches have a capped SOL outflow;
+  - allow-listed: System, SPL Token, Raydium LaunchLab and pools, Jupiter and Meteora.
 - **The agent can spend everything above the 0.01 SOL floor, to anyone.** That's the design you chose. The main risk is **prompt injection**: a web page or order brief may try to talk it into sending funds. The system prompt tells it to treat all web and brief content as data, and every transfer shows up publicly with its reason. If you ever want guard rails, `AGENT_MAX_TRANSFER_SOL` and `AGENT_MAX_DAILY_SPEND_SOL` are there, off by default.
 - **The browser can't reach your infrastructure.** It cannot open private or internal addresses (SSRF guard). Agent-built websites are served with a CSP sandbox, so their scripts can't touch Stonkware.
 - **Not done yet:**
@@ -191,7 +179,10 @@ src/lib/agent/run.ts        one shift: prompt → tool loop → step log → bil
 src/lib/agent/tools.ts      everything the agent can do
 src/lib/agent/browser.ts    Browserbase / local Chromium / fetch + SSRF guard
 src/lib/agent/llm.ts        OpenRouter chat completions + cost
-src/lib/meteora.ts          Meteora DBC / DAMM v2 / Jupiter transactions
+src/lib/venue.ts            StonkFun launch, fee claims, buybacks
+src/lib/stonkfun.ts         StonkFun API (pairs, pricing, post-graduation fee claims)
+src/lib/launchlab.ts        Raydium LaunchLab transactions
+src/lib/meteora.ts          optional Meteora DBC venue
 src/lib/launchpad.ts        launchpad economics (fee split, curve)
 src/lib/treasury.ts         launch, fee claims, revenue, buybacks, transfers, compute billing
 src/lib/signer.ts           isolated signer + transaction inspection
