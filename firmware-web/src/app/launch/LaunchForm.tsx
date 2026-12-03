@@ -106,7 +106,9 @@ export default function LaunchForm() {
   const shownPairs = useMemo(() => {
     const t = pq.trim().toLowerCase();
     if (t) return pairs.filter((p) => p.symbol.toLowerCase().includes(t) || p.name.toLowerCase().includes(t)).slice(0, 60);
-    return pairs.filter((p) => p.group === shelf);
+    // the ones we have a logo and price for first (StonkFun's order otherwise)
+    const l = pairs.filter((p) => p.group === shelf);
+    return [...l.filter((p) => p.image && p.usdPrice != null), ...l.filter((p) => !(p.image && p.usdPrice != null))];
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [pairs.length, pq, shelf]);
 

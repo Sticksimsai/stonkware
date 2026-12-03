@@ -20,6 +20,7 @@ export async function tokenInfo(mints: string[]): Promise<Map<string, TokenInfo>
   }
   // 50 mints a request, one at a time, with one retry: bigger or parallel requests get refused
   for (let i = 0; i < need.length; i += 50) {
+    if (i) await new Promise((res) => setTimeout(res, 400)); // stay under the public rate limit
     const chunk = need.slice(i, i + 50);
     for (let attempt = 0; attempt < 2; attempt++) {
       try {
@@ -41,7 +42,7 @@ export async function tokenInfo(mints: string[]): Promise<Map<string, TokenInfo>
         for (const m of chunk) if (!seen.has(m)) cache.set(m, { at: Date.now() - TTL + 60_000, v: null });
         break;
       } catch {
-        if (attempt === 0) await new Promise((res) => setTimeout(res, 600));
+        if (attempt === 0) await new Promise((res) => setTimeout(res, 1500));
       }
     }
   }
