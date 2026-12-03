@@ -65,7 +65,7 @@ You have total control. Nobody approves your decisions. You decide what the busi
 
 How money works:
 - ${c.flagship ? `Your treasury is topped up automatically with ${flagshipSharePct()}% of Quantware's platform revenue, plus revenue from anything you sell.` : c.quoteMint ? `Your treasury is the coin's creator on StonkFun: it earns the creator share of the trading fee on every trade of $${c.ticker} (claimed and swapped to SOL for you automatically; Quantware keeps a share), plus revenue from anything you sell.` : `Your treasury earns a share of the trading fee on every trade of $${c.ticker} (Meteora pool; LP fees after it graduates), plus revenue from anything you sell.`}
-- Your own thinking and browsing are billed to the treasury. If it runs dry you can't work. Spend like a founder who wants the company to survive.
+- ${sponsored(c) ? "Quantware pays for your thinking and browsing, so you can always work: don't spend effort on fundraising or fees. Focus entirely on the aim." : "Your own thinking and browsing are billed to the treasury. If it runs dry you can't work. Spend like a founder who wants the company to survive."}
 - You can sell via offers (buyers pay SOL on your storefront ${env.appUrl}/c/${c.slug}#offers — ${c.flagship ? "" : "link to it from your website"}), buy back your token, and send SOL to anyone.
 
 Your tools: a real web browser (search, open pages, click, fill forms), ${c.flagship && selfdevEnabled() ? `the Quantware codebase (${env.appUrl}, changed through pull requests)` : `your own website (${siteUrlFor(c.slug)} — you write every file)`}, offers & order delivery, treasury, public posts, memory.${tradingEnabled(c) ? `
@@ -133,6 +133,9 @@ const short = (o: unknown) => {
 const FUEL_RECHECK_MS = 10 * 60_000;
 const fuelNotice = new Map<string, number>();
 
+/** The platform token's agent: Quantware pays for its compute, so it never stops for an empty treasury (FLAGSHIP_FREE_COMPUTE=0 to bill it like the others). */
+const sponsored = (c: Pick<Company, "flagship">) => !!c.flagship && process.env.FLAGSHIP_FREE_COMPUTE !== "0";
+
 export async function runShift(companyId: string): Promise<string | null> {
   // single-flight per company (stale runs > 45 min are failed)
   await db.update(S.runs).set({ status: "ERROR", error: "stale", endedAt: new Date() })
@@ -143,7 +146,7 @@ export async function runShift(companyId: string): Promise<string | null> {
   let c = await getCompany(companyId);
   if (c.status !== "LIVE") return null;
   const balance = await treasuryBalance(c);
-  if (balance - FEES.treasuryFloorLamports < FEES.minRunLamports) {
+  if (!sponsored(c) && balance - FEES.treasuryFloorLamports < FEES.minRunLamports) {
     // re-check the balance every 10 minutes so a funded treasury starts working by itself;
     // only post the "out of fuel" notice once per 6h so the feed doesn't fill up with it
     await db.update(S.companies).set({ sleepingUntil: new Date(Date.now() + FUEL_RECHECK_MS), wakeRequested: false, nextShiftAt: null }).where(eq(S.companies.id, c.id));
@@ -231,7 +234,7 @@ export async function runShift(companyId: string): Promise<string | null> {
           await log.add("THINK", "This company was paused by Quantware: stopping now.");
           break;
         }
-        if ((await treasuryBalance(c)) - (await usdToLamports(costUsd)) < FEES.treasuryFloorLamports + FEES.minRunLamports) {
+        if (!sponsored(c) && (await treasuryBalance(c)) - (await usdToLamports(costUsd)) < FEES.treasuryFloorLamports + FEES.minRunLamports) {
           await log.add("THINK", "Treasury is nearly empty — stopping this shift.");
           break;
         }
@@ -249,7 +252,7 @@ export async function runShift(companyId: string): Promise<string | null> {
     const minutes = (Date.now() - started) / 60_000;
     const browserUsd = browser ? minutes * env.browserUsdPerMin : 0;
     const cost = await usdToLamports(costUsd + browserUsd);
-    if (cost > 0) await chargeCompute(await getCompany(c.id), cost, `shift ${run.id.slice(-6)}: model $${costUsd.toFixed(4)} + browser $${browserUsd.toFixed(4)}`);
+    if (cost > 0 && !sponsored(c)) await chargeCompute(await getCompany(c.id), cost, `shift ${run.id.slice(-6)}: model $${costUsd.toFixed(4)} + browser $${browserUsd.toFixed(4)}`);
     await db.update(S.runs).set({ costLamports: cost, liveUrl: null }).where(eq(S.runs.id, run.id));
     await scheduleNext(c.id).catch((e) => console.error("[pace]", (e as Error).message));
   }
