@@ -1,6 +1,6 @@
-# Stonkware on Render: the API (with the agent scheduler and a disk for the database) and the website.
+# Quantware on Render: the API (with the agent scheduler and a disk for the database) and the website.
 # Wire-up after the first deploy (each service's public URL isn't known until it exists):
-#   stonkware-api  APP_URL              = the website's URL (e.g. https://stonkware.com or https://stonkware-web.onrender.com)
+#   stonkware-api  APP_URL              = the website's URL (e.g. https://quantware.app or https://stonkware-web.onrender.com)
 #   stonkware-web  NEXT_PUBLIC_API_URL  = the API's URL, then redeploy the website (it's baked in at build time)
 # Secrets you add yourself on the API's Environment page: OPENROUTER_API_KEY, PLATFORM_FEE_WALLET, SOLANA_RPC_URL,
 # PUBLIC_SOLANA_RPC_URL, BROWSERBASE_API_KEY, BROWSERBASE_PROJECT_ID (see firmware/.env.example).
@@ -38,7 +38,7 @@ services:
       - key: RUN_SCHEDULER
         value: "1"
       - key: ALLOWED_ORIGINS
-        value: https://stonkware.com,https://www.stonkware.com,*.onrender.com
+        value: https://quantware.app,https://www.quantware.app,*.onrender.com
   - type: web
     name: stonkware-web
     runtime: node

@@ -1,7 +1,7 @@
 "use client";
 // "Verify" on a company page: re-checks the launch's post-quantum signature and (if sealed) its seal, in the
 // browser, step by step. Uses the company's public fields, WebCrypto and the Solana RPC; trusts nothing the
-// Stonkware server says about whether it passed.
+// Quantware server says about whether it passed.
 import { useState } from "react";
 import { useConnection } from "@solana/wallet-adapter-react";
 import { getJSON } from "@/lib/api";
@@ -70,7 +70,7 @@ export default function VerifyLaunch({ company, sealed }: { company: Co; sealed?
       pass = (await step("Climb the Merkle path (10 levels)", async () => {
         const root = hex(await climb(id.pubSeed, at.signature, leaf!));
         const want = id.roots[at.tree];
-        return root === want ? { ok: true, detail: `root ${short(root)} = Stonkware's published root` } : { ok: false, detail: `got ${short(root)}, expected ${short(want ?? "?")}` };
+        return root === want ? { ok: true, detail: `root ${short(root)} = Quantware's published root` } : { ok: false, detail: `got ${short(root)}, expected ${short(want ?? "?")}` };
       })) && pass;
       pass = (await step("Find the anchor on Solana", async () => {
         if (!at.memoSig) return { ok: false, detail: "not anchored yet (retried automatically)" };

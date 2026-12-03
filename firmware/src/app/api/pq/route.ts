@@ -1,4 +1,4 @@
-// Stonkware's post-quantum signing identity (public half): scheme, parameters, public seed and tree roots.
+// Quantware's post-quantum signing identity (public half): scheme, parameters, public seed and tree roots.
 import { handle, ok } from "@/lib/http";
 import { publicIdentity, treesUsed } from "@/lib/pq/attest";
 import { db, schema } from "@/db";

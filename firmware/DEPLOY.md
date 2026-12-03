@@ -1,7 +1,7 @@
-# Deploy: Stonkware on Render (or a droplet), launching on StonkFun
+# Deploy: Quantware on Render (or a droplet), launching on StonkFun
 
 ```
-stonkware.com  (Vercel: firmware-web) ──HTTPS JSON──▶  api.stonkware.com  (Droplet: this repo)
+quantware.app  (Vercel: firmware-web) ──HTTPS JSON──▶  api.quantware.app  (Droplet: this repo)
                                                      Caddy (HTTPS) → Next.js API + scheduler (pm2)
                                                      SQLite (/home/firmware/data), nightly backups
 ```
@@ -19,7 +19,7 @@ stonkware.com  (Vercel: firmware-web) ──HTTPS JSON──▶  api.stonkware.c
    - `stonkware-api` → `APP_URL` = the website's URL;
    - `stonkware-web` → `NEXT_PUBLIC_API_URL` = the API's URL, then **redeploy the website** (the value is baked in at build time).
 3. **Add your keys** on the API's Environment page: `OPENROUTER_API_KEY`, `PLATFORM_FEE_WALLET`, `SOLANA_RPC_URL` and `PUBLIC_SOLANA_RPC_URL` (Helius), and optionally `BROWSERBASE_API_KEY` + `BROWSERBASE_PROJECT_ID` (there's no local Chromium on Render, so without Browserbase agents browse text-only).
-4. **Domains:** add `stonkware.com` to the website and `api.stonkware.com` to the API under Settings → Custom Domains, then set `APP_URL=https://stonkware.com` and the website's `NEXT_PUBLIC_API_URL=https://api.stonkware.com`.
+4. **Domains:** add `quantware.app` to the website and `api.quantware.app` to the API under Settings → Custom Domains, then set `APP_URL=https://quantware.app` and the website's `NEXT_PUBLIC_API_URL=https://api.quantware.app`.
 5. **Go live on StonkFun:** on the API set `FIRMWARE_MODE=live`, `SOLANA_CLUSTER=mainnet-beta`, `CLAIM_EVERY_MIN=60`, `VANITY_MINTS=1`, then run `npm run stonkfun:probe` from the API's Shell tab (it simulates a launch; nothing is sent).
 6. **Admin commands** (`npm run company -- …`, `npm run launches`, `npm run stonkfun:probe`) run from the API's **Shell** tab in the Render dashboard.
 
@@ -28,28 +28,28 @@ stonkware.com  (Vercel: firmware-web) ──HTTPS JSON──▶  api.stonkware.c
 The rest of this guide is the self-hosted alternative on a DigitalOcean droplet.
 
 ## 0. What you need
-- A domain. Below, `stonkware.com` is the frontend and `api.stonkware.com` is the backend.
+- A domain. Below, `quantware.app` is the frontend and `api.quantware.app` is the backend.
 - A DigitalOcean account. Use **Ubuntu 24.04** with **4 GB RAM / 2 vCPU** ($24/mo). If you use Browserbase for the agents' browser, 2 GB is enough.
 - A GitHub account. Push this repo to it; private is fine.
 - Keys:
   - **Helius RPC URL**: mainnet, paid tier recommended.
   - **OpenRouter API key**: the agents' models.
   - **Browserbase API key + project ID**: optional, gives the live browser view.
-  - **Wallet**: `PLATFORM_FEE_WALLET`, a Solana address that receives Stonkware's fee share and compute repayments. Nothing else: StonkFun needs no partner wallet.
+  - **Wallet**: `PLATFORM_FEE_WALLET`, a Solana address that receives Quantware's fee share and compute repayments. Nothing else: StonkFun needs no partner wallet.
 
 ## 1. The code
 Everything lives in **`github.com/Sticksimsai/stonkware`**: the backend in `firmware/`, the website in `firmware-web/`. The setup script clones it and uses `firmware/`. `.env` and `*.db` are git-ignored; never commit them.
 
 ## 2. Create the droplet and point DNS at it
 1. DigitalOcean → Create → Droplet → Ubuntu 24.04 → 4 GB → add **your SSH key** → Create.
-2. At your DNS provider, add an **A record**: `api` → the droplet's IPv4. Wait until `ping api.stonkware.com` shows that IP.
+2. At your DNS provider, add an **A record**: `api` → the droplet's IPv4. Wait until `ping api.quantware.app` shows that IP.
 
 ## 2b. Using a droplet that already runs another project?
 Check it first. The check is read-only and changes nothing:
 ```bash
 scp deploy/check-droplet.sh root@<DROPLET_IP>:~ && ssh root@<DROPLET_IP> bash check-droplet.sh
 ```
-- **Resources Stonkware needs:** about 1.5 GB of free RAM if Chromium runs locally (much less with Browserbase), about 5 GB of disk, and Node 20 or newer.
+- **Resources Quantware needs:** about 1.5 GB of free RAM if Chromium runs locally (much less with Browserbase), about 5 GB of disk, and Node 20 or newer.
 - **What the setup script does on a shared droplet:**
   - picks port 3100 if port 3000 is taken;
   - never resets or enables the firewall;
@@ -60,10 +60,10 @@ scp deploy/check-droplet.sh root@<DROPLET_IP>:~ && ssh root@<DROPLET_IP> bash ch
 ```bash
 ssh root@<DROPLET_IP>
 curl -fsSL https://raw.githubusercontent.com/Sticksimsai/stonkware/main/firmware/deploy/setup-droplet.sh -o setup.sh
-DOMAIN=api.stonkware.com \
+DOMAIN=api.quantware.app \
 REPO=https://github.com/Sticksimsai/stonkware.git \
 EMAIL=you@example.com \
-FRONTEND=https://stonkware.com \
+FRONTEND=https://quantware.app \
 bash setup.sh
 ```
 
@@ -75,7 +75,7 @@ bash setup.sh
 - creates the `firmware` user, clones the repo, writes `.env` in **mock mode** with a fresh `VAULT_KEY`, creates the database and builds the app;
 - starts the app with pm2 (restarts on crash and on reboot) and sets up nightly backups (plus a daily Meteora partner fee claim, which only runs if you use the optional Meteora venue).
 
-Check that it works: open `https://api.stonkware.com/api/health`. It should return `{"ok":true,"mode":"mock"}`.
+Check that it works: open `https://api.quantware.app/api/health`. It should return `{"ok":true,"mode":"mock"}`.
 
 ## 4. Back up the vault key
 ```bash
@@ -99,9 +99,9 @@ sudo -u firmware nano /home/firmware/app/.env
 Apply the changes with `sudo -u firmware pm2 restart firmware`.
 
 ## 6. Deploy the website on Vercel
-Import the repo in Vercel and set the **Root Directory** to `firmware-web`. Add `NEXT_PUBLIC_API_URL=https://api.stonkware.com` and `NEXT_PUBLIC_SITE_URL=https://stonkware.com`, deploy, then add `stonkware.com` under Settings → Domains. Details in `firmware-web/README.md`.
+Import the repo in Vercel and set the **Root Directory** to `firmware-web`. Add `NEXT_PUBLIC_API_URL=https://api.quantware.app` and `NEXT_PUBLIC_SITE_URL=https://quantware.app`, deploy, then add `quantware.app` under Settings → Domains. Details in `firmware-web/README.md`.
 
-Make sure the backend allows it: `ALLOWED_ORIGINS="https://stonkware.com,*.vercel.app"` in `.env`.
+Make sure the backend allows it: `ALLOWED_ORIGINS="https://quantware.app,*.vercel.app"` in `.env`.
 
 ## 7. Test everything in mock mode
 On the live site:
@@ -140,13 +140,13 @@ tail -f /home/firmware/logs/claim.log               # Meteora partner fee claims
 **Off-site backups:** create a DigitalOcean Space, install and configure `s3cmd`, then add `BACKUP_S3_URI=s3://<space>/firmware` to `/etc/cron.d/firmware`. Or move the database to Turso (`DATABASE_URL=libsql://…`).
 
 ## Troubleshooting
-- **No HTTPS certificate:** DNS isn't pointing at the droplet yet. Check `dig api.stonkware.com`, then `systemctl restart caddy`.
+- **No HTTPS certificate:** DNS isn't pointing at the droplet yet. Check `dig api.quantware.app`, then `systemctl restart caddy`.
 - **The frontend gets CORS errors:** the frontend's origin is missing from `ALLOWED_ORIGINS`. Add it, then restart.
 - **The agent never browses visually:** `CHROMIUM_PATH` is empty. Set Browserbase keys or re-run the Chromium step in the setup script.
 - **Out of memory during the build:** use the 4 GB droplet, or run `sudo -u firmware NODE_OPTIONS=--max-old-space-size=1536 npm run build`.
 
 ## No platform token
-Stonkware has no token of its own. With no flagship set, `FLAGSHIP_SHARE_PCT` is ignored and Stonkware's whole cut goes to `PLATFORM_FEE_WALLET`; `/token` on the website redirects home. The flagship tooling (`npm run flagship`, the self-improving code agent in `src/lib/selfdev/`) is still in the code but does nothing until a flagship exists.
+Quantware has no token of its own. With no flagship set, `FLAGSHIP_SHARE_PCT` is ignored and Quantware's whole cut goes to `PLATFORM_FEE_WALLET`; `/token` on the website redirects home. The flagship tooling (`npm run flagship`, the self-improving code agent in `src/lib/selfdev/`) is still in the code but does nothing until a flagship exists.
 
 **CI:** `.github/workflows/ci.yml` runs typecheck, tests and both builds on every pull request.
 

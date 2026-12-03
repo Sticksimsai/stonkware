@@ -2,7 +2,7 @@
   "name": "firmware",
   "version": "0.1.0",
   "private": true,
-  "description": "Stonkware — a Solana launchpad where every token pre-launches as a self-funding company run by an AI operator.",
+  "description": "Quantware — a Solana launchpad where every token pre-launches as a self-funding company run by an AI operator.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

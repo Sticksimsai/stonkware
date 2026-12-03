@@ -1,4 +1,4 @@
-// Stonkware's post-quantum signing identity and launch attestations.
+// Quantware's post-quantum signing identity and launch attestations.
 //
 // The identity is a forest of Merkle trees (2^10 one-time WOTS keys each) derived from VAULT_KEY. Every launch's
 // public details are signed with the next unused leaf, the leaf is recorded so it can never sign again, and the
@@ -62,7 +62,7 @@ export function launchPayload(c: Pick<Company, "name" | "ticker" | "aim" | "mode
   };
 }
 
-export const memoText = (digest: string, root: string, t: number, l: number) => `stonkware:pq:v1 launch d=${digest} root=${root} leaf=${t}.${l}`;
+export const memoText = (digest: string, root: string, t: number, l: number) => `quantware:pq:v1 launch d=${digest} root=${root} leaf=${t}.${l}`;
 
 /** Sign a live company's launch and anchor it on-chain. Safe to call twice: it signs only once. */
 export async function attestLaunch(c: Company): Promise<{ digest: string; root: string; memoSig: string | null }> {

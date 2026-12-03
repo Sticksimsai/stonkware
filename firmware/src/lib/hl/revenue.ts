@@ -72,7 +72,7 @@ export async function settleHlPayment(c: Company, p: { asset: "USDC" | "HYPE"; a
   if (toFlagship > 0 && flag) {
     const ref = await hlExecute(c, { kind: "spot-send", to: flag.hlAddress!, token: tokenWire(asset), amount: units(asset, toFlagship) });
     await record(c.id, "PLATFORM_FEE", -lamportsOfUsd(toFlagship * assetPx), `share of order ${p.orderId} → $${flag.ticker} (${units(asset, toFlagship)} ${asset})`, ref);
-    await creditFlagship(lamportsOfUsd(toFlagship * assetPx), `${flagshipSharePct()}% of Stonkware's cut from $${c.ticker}`, ref);
+    await creditFlagship(lamportsOfUsd(toFlagship * assetPx), `${flagshipSharePct()}% of Quantware's cut from $${c.ticker}`, ref);
   }
   if (toPlatform > 0) {
     const sendAmt = asset === "USDC" && viaSplitter ? (Number(evmUnits(toPlatform)) / 1e6).toString() : units(asset, toPlatform);

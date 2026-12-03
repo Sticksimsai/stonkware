@@ -41,6 +41,7 @@ export type Identity = { seed: Uint8Array; pub: Uint8Array };
 /** Identity from a 32-byte master secret: one secret seed for keys, one public seed for tweaks. */
 export function identityFrom(master: Uint8Array): Identity {
   const mac = (s: string) => new Uint8Array(createHmac("sha256", master).update(s).digest());
+  // Labels keep the original project name on purpose: changing them would change the published signing root.
   return { seed: mac("stonkware-pq-v1:seed"), pub: mac("stonkware-pq-v1:pub") };
 }
 

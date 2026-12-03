@@ -1,10 +1,10 @@
-# Stonkware contracts (HyperEVM)
+# Quantware contracts (HyperEVM)
 
 ## FeeSplitter
 
-Splits Stonkware's platform revenue between the **flagship company** and the **platform**, in public and by fixed rules.
+Splits Quantware's platform revenue between the **flagship company** and the **platform**, in public and by fixed rules.
 
-> **Not deployed.** Stonkware has no flagship (platform token) right now, so there's nothing to split. Keep this for if one comes back.
+> **Not deployed.** Quantware has no flagship (platform token) right now, so there's nothing to split. Keep this for if one comes back.
 
 - **Anyone can call `distribute(ref)`.** It splits the USDC the contract holds and only ever pays the two configured recipients.
   - The flagship's share (`flagshipBps`) goes straight into the flagship's **HyperCore spot balance** through Circle's `CoreDepositWallet.depositFor`, where its agent uses it.

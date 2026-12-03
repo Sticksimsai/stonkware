@@ -7,7 +7,7 @@ import { createDecipheriv, createHash } from "crypto";
 import { z } from "zod";
 import { canonical } from "@/lib/pq/wots";
 
-export const SEAL_MEMO_PREFIX = "stonkware:seal:v1 ";
+export const SEAL_MEMO_PREFIX = "quantware:seal:v1 ";
 
 export const SealedBlob = z.object({
   commit: z.string().regex(/^[0-9a-f]{64}$/),

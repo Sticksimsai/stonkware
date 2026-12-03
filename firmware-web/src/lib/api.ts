@@ -1,4 +1,4 @@
-// Thin client for the Stonkware backend. All amounts are integer lamports.
+// Thin client for the Quantware backend. All amounts are integer lamports.
 const RAW_API = process.env.NEXT_PUBLIC_API_URL || "http://localhost:3000";
 // a bare host (e.g. wired from Render) gets https://
 export const API = (/^https?:\/\//.test(RAW_API) ? RAW_API : `https://${RAW_API}`).replace(/\/+$/, "");

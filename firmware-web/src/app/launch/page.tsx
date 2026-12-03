@@ -8,10 +8,11 @@ export default function LaunchPage() {
       <Stars count={22} seed={11} className="h-72" />
       <div className="wrap relative py-12">
         <div className="label flex items-center gap-2"><span className="leds"><i className="bg-cyan" /><i className="bg-lime" /><i className="bg-cream" /></span>launch</div>
-        <h1 className="mt-2 text-4xl font-display font-bold text-cream glow-strong"><Glitch text="Give a token a mind." /></h1>
+        <h1 className="mt-2 text-4xl font-display font-bold text-cream glow-strong"><Glitch text="Launch it sealed." /></h1>
         <p className="mt-3 max-w-2xl text-soft">
-          Four steps, about two minutes: pick a stock to pair with, name your coin, give it a job and choose its mind.
-          Stonkware launches it on StonkFun with the company&apos;s own treasury as creator, and an AI agent runs the business from there, in public.
+          Pick a stock to pair with, name your coin, give it a job and choose its mind. About two minutes.
+          Everything stays encrypted in your browser until the coin is live on StonkFun, then the launch is signed with a post-quantum key anyone can verify.
+          From there an AI agent runs the company, in public, with its own treasury as creator.
         </p>
         <div className="mt-10"><LaunchForm /></div>
       </div>

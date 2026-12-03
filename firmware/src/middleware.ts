@@ -1,8 +1,8 @@
 // 1) Company websites: <slug>.<SITES_DOMAIN>/<path>  →  internally served from /s/<slug>/<path>
 // 2) CORS for the API so the separately hosted frontend can call it.
 // 3) The backend's own old pages (/, /how, /launch, /companies, /c/…, /orders/…) redirect to the real website
-//    at APP_URL, so there is one site. Set APP_URL to the website, e.g. https://stonkware.com.
-//    ALLOWED_ORIGINS="https://stonkware.com,*.vercel.app"  ("*" allows any origin)
+//    at APP_URL, so there is one site. Set APP_URL to the website, e.g. https://quantware.app.
+//    ALLOWED_ORIGINS="https://quantware.app,*.vercel.app"  ("*" allows any origin)
 import { NextResponse, type NextRequest } from "next/server";
 import { slugFromHost } from "@/lib/sites";
 

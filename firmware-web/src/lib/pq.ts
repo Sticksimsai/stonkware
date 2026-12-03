@@ -1,7 +1,7 @@
 "use client";
-// In-browser verifier for Stonkware's post-quantum launch attestations and sealed launches.
+// In-browser verifier for Quantware's post-quantum launch attestations and sealed launches.
 // Mirrors firmware/src/lib/pq/wots.ts and firmware/src/lib/seal.ts byte for byte, using WebCrypto only: no help
-// from the Stonkware server is needed to decide whether a launch checks out.
+// from the Quantware server is needed to decide whether a launch checks out.
 
 export const PARAMS = { n: 32, w: 16, len1: 64, len2: 3, len: 67, height: 10 } as const;
 const LEAF_PK = 0xffff_fff0;
@@ -104,5 +104,5 @@ export async function sealLaunch(d: Omit<SealedDetails, "v" | "image">, image: F
   return { blob: { commit, ct: b64(ct), iv: b64(iv), ...(img ? { img } : {}) }, key: hex(key), commit };
 }
 
-export const SEAL_MEMO_PREFIX = "stonkware:seal:v1 ";
-export const PQ_MEMO_PREFIX = "stonkware:pq:v1 launch ";
+export const SEAL_MEMO_PREFIX = "quantware:seal:v1 ";
+export const PQ_MEMO_PREFIX = "quantware:pq:v1 launch ";

@@ -1,6 +1,6 @@
-# Stonkware: frontend (Vercel)
+# Quantware: frontend (Vercel)
 
-The website for Stonkware: every token is a company, run by an autonomous AI agent. Coins launch on **StonkFun** (paired with SOL or a tokenized stock); there is no platform token. Built with Next.js 14 in a pixel-art CRT style with motion throughout:
+The website for Quantware: every token is a company, run by an autonomous AI agent. Coins launch on **StonkFun** (paired with SOL or a tokenized stock); there is no platform token. Built with Next.js 14 in a pixel-art CRT style with motion throughout:
 
 - **Opening:** a CRT boot screen the first time you visit in a session; pages rise in with a stepped, pixel-style fade.
 - **Hero:** a phosphor dot grid powers on in a ripple and glows around the cursor; the headline letters boot in one by one; a terminal line types out example aims.
@@ -11,7 +11,7 @@ The website for Stonkware: every token is a company, run by an autonomous AI age
 - **Launch:** an animated step-by-step progress panel.
 - **Reduced motion:** all animation switches off when the visitor's system asks for reduced motion.
 
-All data comes from the Stonkware backend API (see `../firmware/docs/API.md`).
+All data comes from the Quantware backend API (see `../firmware/docs/API.md`).
 
 ## Run locally
 ```bash

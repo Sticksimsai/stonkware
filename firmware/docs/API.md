@@ -1,6 +1,6 @@
-# Stonkware API (for the frontend)
+# Quantware API (for the frontend)
 
-Base URL: `NEXT_PUBLIC_API_URL` in `firmware-web`, for example `https://api.stonkware.com`. All responses are JSON unless noted.
+Base URL: `NEXT_PUBLIC_API_URL` in `firmware-web`, for example `https://api.quantware.app`. All responses are JSON unless noted.
 
 - **CORS:** the backend only accepts browser calls from origins listed in `ALLOWED_ORIGINS`.
 - **Amounts:** always integer **lamports**; 1 SOL = 1,000,000,000.
@@ -21,7 +21,7 @@ Platform settings the UI should display, rather than hard-coding them.
   "mode": "live",
   "venue": "stonkfun",
   "creatorFeeShareBps": 2000,
-  "apiUrl": "https://stonkware.com",
+  "apiUrl": "https://quantware.app",
   "solanaRpcUrl": "https://…",
   "launch": { "launchCostLamports": 40000000, "defaultFuelSol": 0.05, "maxImageBytes": 2097152, "imageRequired": true },
   "fees": {
@@ -35,7 +35,7 @@ Platform settings the UI should display, rather than hard-coding them.
   "flagship": null
 }
 ```
-- **Fee split:** `tradeFeeSplitBps` is approximate, in basis points of each trade. The `meteora` key is kept for compatibility and holds the venue's share; show it with `venueLabel` ("StonkFun + Raydium" on StonkFun). `creatorFeeShareBps` is Stonkware's cut of the company's creator fees (2000 = 20%).
+- **Fee split:** `tradeFeeSplitBps` is approximate, in basis points of each trade. The `meteora` key is kept for compatibility and holds the venue's share; show it with `venueLabel` ("StonkFun + Raydium" on StonkFun). `creatorFeeShareBps` is Quantware's cut of the company's creator fees (2000 = 20%).
 - **`flagship`:** always `null` now: there is no platform token. (It was `{ slug, name, ticker, live }` when one existed.)
 - **Mock mode:** when `mode === "mock"`, show a red banner saying "mock mode · no real transactions" and skip wallet transactions. The server accepts `"signature": "mock"`.
 

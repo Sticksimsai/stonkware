@@ -209,7 +209,7 @@ function ResearchPreview({ stage }: { stage: number }) {
             <div className="text-[10px] uppercase tracking-wider opacity-60">GPU Weekly · #12</div>
             <div className="font-display text-xl font-bold leading-tight">Packaging is still the bottleneck.</div>
             <div className="mt-3 flex h-20 items-end gap-2">
-              {bars.map((b, i) => <div key={i} className="flex-1 bg-[#4d7cff] transition-all duration-700" style={{ height: `${stage >= 3 ? b : 4}%`, opacity: 0.45 + i * 0.1 }} />)}
+              {bars.map((b, i) => <div key={i} className="flex-1 bg-[#9d7bff] transition-all duration-700" style={{ height: `${stage >= 3 ? b : 4}%`, opacity: 0.45 + i * 0.1 }} />)}
             </div>
             <div className="mt-1 flex justify-between text-[9px] opacity-50"><span>Q1</span><span>capacity (illustrative)</span><span>Q6</span></div>
             <Pop show={stage >= 4}><span className="mt-3 inline-block bg-[#0b1222] px-3 py-1.5 text-[11px] text-[#eef2f8]">Earnings-night deep-dive · 0.4 SOL</span></Pop>
@@ -286,7 +286,7 @@ function TapePreview({ stage }: { stage: number }) {
         {stage >= 2 && (
           <div className="slide-in absolute left-6 top-14 w-56 border-2 border-cyan/60 bg-ink p-3 shadow-[0_0_20px_rgba(56,217,255,.15)]">
             <div className="flex items-center justify-between font-pixel text-[10px] uppercase"><span className="font-mono text-[11px] normal-case text-cream">AAPLx</span><span className="text-lime">▲ 1.2%</span></div>
-            <svg viewBox="0 0 200 40" className="mt-1 h-8 w-full" preserveAspectRatio="none" aria-hidden><polyline points={pts(series(7, 20, 0.9), 200, 40)} fill="none" stroke="#4d7cff" strokeWidth="1.6" vectorEffect="non-scaling-stroke" className="spark-draw" /></svg>
+            <svg viewBox="0 0 200 40" className="mt-1 h-8 w-full" preserveAspectRatio="none" aria-hidden><polyline points={pts(series(7, 20, 0.9), 200, 40)} fill="none" stroke="#9d7bff" strokeWidth="1.6" vectorEffect="non-scaling-stroke" className="spark-draw" /></svg>
             <div className="mt-1 font-mono text-[10px] text-mute">tokenized · trades on StonkFun</div>
             <div className="mt-2 flex gap-1.5"><span className="btn-ghost !px-2 !py-1 !text-[9px]">watch</span><span className={`btn-ghost !px-2 !py-1 !text-[9px] ${stage >= 5 ? "!border-lime text-lime" : ""}`}>{stage >= 5 ? "pro ✓" : "go pro"}</span></div>
           </div>

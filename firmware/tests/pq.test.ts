@@ -45,7 +45,7 @@ test("memo intent: only the memo program, and no SOL may leave", async () => {
   const { Keypair, SystemProgram, TransactionInstruction, PublicKey } = await import("@solana/web3.js");
   const { inspect, PROGRAMS, SignerRefusal } = await import("../src/lib/signer");
   const t = Keypair.generate().publicKey;
-  const memo = new TransactionInstruction({ programId: new PublicKey(PROGRAMS.memo), keys: [], data: Buffer.from("stonkware:pq:v1 x") });
+  const memo = new TransactionInstruction({ programId: new PublicKey(PROGRAMS.memo), keys: [], data: Buffer.from("quantware:pq:v1 x") });
   inspect(t, [memo], t, { kind: "memo" });
   assert.throws(() => inspect(t, [memo, SystemProgram.transfer({ fromPubkey: t, toPubkey: Keypair.generate().publicKey, lamports: 1 })], t, { kind: "memo" }), SignerRefusal);
   assert.throws(() => inspect(t, [new TransactionInstruction({ programId: new PublicKey(PROGRAMS.token), keys: [], data: Buffer.alloc(1) })], t, { kind: "memo" }), SignerRefusal);

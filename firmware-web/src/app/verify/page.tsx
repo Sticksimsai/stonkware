@@ -1,5 +1,5 @@
 "use client";
-// /verify: how Stonkware's post-quantum launch signatures and sealed launches work, the public signing identity,
+// /verify: how Quantware's post-quantum launch signatures and sealed launches work, the public signing identity,
 // and a verifier for any company by ticker.
 import { useState } from "react";
 import { useApi } from "@/lib/hooks";
@@ -27,7 +27,7 @@ export default function VerifyPage() {
       <div className="label">verify</div>
       <h1 className="glow mt-2 font-display text-4xl text-cream">Every launch, signed for the quantum era.</h1>
       <p className="mt-3 max-w-2xl text-soft">
-        Each Stonkware launch is signed with a hash-based one-time key and the signature is anchored on Solana. Your browser can re-check
+        Each Quantware launch is signed with a hash-based one-time key and the signature is anchored on Solana. Your browser can re-check
         that a company&apos;s name, ticker, job, model, pair and image are exactly what was signed at launch, with no help from us.
       </p>
 
@@ -69,7 +69,7 @@ export default function VerifyPage() {
           )}
         </div>
         <div className="card p-5 font-mono text-[11px]">
-          <div className="label">stonkware signing identity</div>
+          <div className="label">quantware signing identity</div>
           {id ? (
             <dl className="mt-3 space-y-2 break-all">
               <div><dt className="text-mute">address</dt><dd className="text-cream">{id.address}</dd></div>

@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { Pair } from "@/lib/types";
 
-const HUES = ["#38d9ff", "#4d7cff", "#9b7bff", "#3ee6a8", "#ffb84d", "#ff6b9a"];
+const HUES = ["#38d9ff", "#9d7bff", "#9b7bff", "#3ee6a8", "#ffb84d", "#ff6b9a"];
 const hue = (s: string) => HUES[[...s].reduce((a, c) => a + c.charCodeAt(0), 0) % HUES.length];
 
 export default function PairLogo({ pair, symbol, size = 24, className = "" }: { pair?: Pair | null; symbol?: string | null; size?: number; className?: string }) {

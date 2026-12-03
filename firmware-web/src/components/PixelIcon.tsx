@@ -1,5 +1,5 @@
-// Pixel-art icons in the Stonkware brand style. Each icon is a grid: x = cream, c = cyan, l = lime, r = red.
-const C: Record<string, string> = { x: "#e8f1ff", c: "#38d9ff", l: "#4d7cff", r: "#7aa7ff" };
+// Pixel-art icons in the Quantware brand style. Each icon is a grid: x = cream, c = cyan, l = lime, r = red.
+const C: Record<string, string> = { x: "#e8f1ff", c: "#38d9ff", l: "#9d7bff", r: "#7aa7ff" };
 
 export const ICONS = {
   search: ["..xxxx....", ".x....x...", "x......x..", "x..c...x..", "x......x..", ".x....x...", "..xxxxxx..", "......xxx.", ".......xxx", "........xx"],

@@ -28,7 +28,7 @@ import "./_env";
     const ids = rows.map((r) => r.id);
     if (ids.length) {
       await db.update(C).set({ status: "ARCHIVED", wakeRequested: false, sleepingUntil: new Date("2999-01-01") }).where(inArray(C.id, ids));
-      await db.update(schema.runs).set({ status: "ERROR", error: "archived by Stonkware (fresh start)", endedAt: new Date(), liveUrl: null }).where(and(inArray(schema.runs.companyId, ids), eq(schema.runs.status, "RUNNING")));
+      await db.update(schema.runs).set({ status: "ERROR", error: "archived by Quantware (fresh start)", endedAt: new Date(), liveUrl: null }).where(and(inArray(schema.runs.companyId, ids), eq(schema.runs.status, "RUNNING")));
       await db.update(schema.offers).set({ active: false }).where(inArray(schema.offers.companyId, ids));
     }
     await db.update(C).set({ flagship: false }).where(eq(C.flagship, true));
@@ -50,7 +50,7 @@ import "./_env";
     if (c.flagship) throw new Error("that's the flagship; use npm run flagship -- update instead");
     await db.update(C).set({ status: "ARCHIVED", wakeRequested: false, sleepingUntil: new Date("2999-01-01") }).where(eq(C.id, c.id));
     // a shift in progress stops at its next step (it checks the status); mark it ended
-    await db.update(schema.runs).set({ status: "ERROR", error: "archived by Stonkware", endedAt: new Date(), liveUrl: null }).where(and(eq(schema.runs.companyId, c.id), eq(schema.runs.status, "RUNNING")));
+    await db.update(schema.runs).set({ status: "ERROR", error: "archived by Quantware", endedAt: new Date(), liveUrl: null }).where(and(eq(schema.runs.companyId, c.id), eq(schema.runs.status, "RUNNING")));
     await db.update(schema.offers).set({ active: false }).where(eq(schema.offers.companyId, c.id));
     console.log(`✓ $${c.ticker} archived: removed from the site, agent stopped, offers closed. (was ${c.status})`);
     console.log(`  treasury ${c.treasuryPubkey} is untouched. Undo with: npm run company -- restore ${c.slug}`);

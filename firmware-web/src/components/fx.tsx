@@ -35,11 +35,17 @@ export function PhosphorField() {
 
 /** Headline whose letters power on one by one, like a CRT warming up. */
 export function BootText({ text, start = 0, step = 38 }: { text: string; start?: number; step?: number }) {
+  // letters are grouped per word so a line can only wrap between words
+  let i = 0;
+  const words = text.split(" ");
   return (
     <span className="glitch" data-text={text} aria-label={text}>
-      {Array.from(text).map((ch, i) => (
-        <span key={i} aria-hidden className="boot-ch" style={{ animationDelay: `${start + i * step}ms` } as CSSProperties}>
-          {ch === " " ? " " : ch}
+      {words.map((w, wi) => (
+        <span key={wi} aria-hidden className="inline-block whitespace-nowrap">
+          {Array.from(w + (wi < words.length - 1 ? "\u00a0" : "")).map((ch) => {
+            const k = i++;
+            return <span key={k} className="boot-ch" style={{ animationDelay: `${start + k * step}ms` } as CSSProperties}>{ch}</span>;
+          })}
         </span>
       ))}
     </span>
