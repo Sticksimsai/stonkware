@@ -11,7 +11,8 @@ services:
     plan: starter
     region: frankfurt
     rootDir: firmware
-    buildCommand: npm ci --include=dev && npm run build
+    # the disk only exists at runtime, so the build uses a throwaway database
+    buildCommand: npm ci --include=dev && DATABASE_URL=file:/tmp/build.db npm run build
     startCommand: npm run -s premigrate && npm run db:push && npm start
     healthCheckPath: /api/health
     autoDeploy: true
