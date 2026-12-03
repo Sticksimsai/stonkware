@@ -419,3 +419,11 @@ html { scroll-behavior: smooth; }
   .slot-open, .slot-scan, .kinds { animation: none; }
   .card::before { display: none; }
 }
+
+/* stock-pair showcase */
+.pair-chip { border: 1px solid rgba(56,217,255,.45); padding: 2px 8px; box-shadow: 0 0 12px rgba(56,217,255,.12); }
+.spark-draw { stroke-dasharray: 600; stroke-dashoffset: 600; animation: spark-draw 2.2s steps(22) forwards; }
+@keyframes spark-draw { to { stroke-dashoffset: 0; } }
+.tape-hit { color: #e8f1ff; background: rgba(56,217,255,.18); outline: 1px dashed rgba(56,217,255,.6); padding: 0 2px; animation: tape-pulse 1.6s steps(4) infinite; }
+@keyframes tape-pulse { 50% { background: rgba(56,217,255,.32); } }
+@media (prefers-reduced-motion: reduce) { .spark-draw { stroke-dashoffset: 0; animation: none; } .tape-hit { animation: none; } }

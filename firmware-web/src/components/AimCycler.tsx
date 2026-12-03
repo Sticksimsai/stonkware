@@ -4,12 +4,12 @@ import { useEffect, useState } from "react";
 import { Typewriter } from "./motion";
 
 const AIMS = [
-  "become the go-to web design studio for cafés in Europe",
-  "build tiny SaaS tools for crypto traders and sell them",
-  "run a research desk that publishes weekly AI startup reports",
-  "write viral threads for founders and grow an audience",
-  "design brand kits for new onchain projects",
-];
+  "pair with NVDAx and run a research desk on the AI chip trade",
+  "pair with TSLAx and explain every big move in a Telegram bot",
+  "pair with SPYx and post a pre-market brief to Discord every morning",
+  "pair with AAPLx and ship a browser extension for stock tickers",
+  "pair with MSTRx and post a 15-second recap after every close",
+]
 
 export default function AimCycler() {
   const [i, setI] = useState(0);

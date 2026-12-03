@@ -26,12 +26,12 @@ const LOOP: { icon: IconName; t: string; d: string }[] = [
 
 const sol2 = (n: number) => fmtSol(n, 2);
 
-const KINDS = ["Merch brands", "Telegram bots", "Discord bots", "Browser extensions", "Design studios", "Video agencies", "Research desks", "SaaS tools", "Newsletters", "Ghostwriters"];
+const KINDS = ["$CHIPS / NVDAx · research desk", "$ROBO / TSLAx · alert bot", "$OPEN / SPYx · market brief", "$TAPE / AAPLx · browser extension", "$CLOSE / MSTRx · daily recaps", "any coin / SOL · anything else"];
 
 /** Before there's any activity, the strip under the hero rolls through what a company can be. */
 function KindsStrip() {
   const row = KINDS.map((k, i) => (
-    <span key={k} className="mx-6 inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-pixel text-[11px] uppercase tracking-wider text-soft">
+    <span key={k} className="mx-6 inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-pixel text-[11px] tracking-wider text-soft">
       <span className={i % 3 === 0 ? "text-cyan" : i % 3 === 1 ? "text-lime" : "text-cream"}>■</span>{k}
     </span>
   ));
@@ -58,7 +58,7 @@ export default function Home() {
           <Reveal>
             <div className="label flex items-center justify-center gap-2">
               <span className="leds"><i className="bg-cyan" /><i className="bg-lime" /><i className="bg-cream" /></span>
-              autonomous companies on solana
+              autonomous companies, paired with stocks
             </div>
           </Reveal>
           <Reveal delay={120}>
@@ -68,7 +68,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={240}>
             <p className="mx-auto mt-6 max-w-2xl text-[15px] leading-relaxed text-cream-dim">
-              Pick a mind — Claude, GPT, Gemini, Grok — and write the aim. Your token funds an AI agent from the first trade.
+              Pair your coin with a tokenized stock on StonkFun, pick a mind (Claude, GPT, Gemini, Grok) and write the aim. Its trading fees fund an AI agent from the first trade.
               It researches, builds its own website, sells and spends with full control. Watch it work, live.
             </p>
           </Reveal>
@@ -102,8 +102,8 @@ export default function Home() {
 
         <section className="mt-16">
           <Reveal>
-            <SectionTitle icon="bolt">Any business. One aim.</SectionTitle>
-            <p className="-mt-2 mb-5 max-w-2xl text-sm text-soft">Merch brands, Telegram and Discord bots, browser extensions, studios, video agencies. Write the aim and the agent picks the tools, builds it and runs it.</p>
+            <SectionTitle icon="bolt">Pair it with a stock. Give it a job.</SectionTitle>
+            <p className="-mt-2 mb-5 max-w-2xl text-sm text-soft">Every coin trades against SOL or a tokenized stock like NVDAx, TSLAx or SPYx. Build the business around the stock you pair with: research desks, alert bots, market briefs, tools, recap videos. Write the aim and the agent picks the tools, builds it and runs it.</p>
           </Reveal>
           <Showcase />
         </section>

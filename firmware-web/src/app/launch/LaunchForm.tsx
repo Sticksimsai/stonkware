@@ -26,10 +26,10 @@ type Model = { id: string; label: string; provider: string; inUsdPerM: number; o
 const PROVIDER_ORDER = ["anthropic", "openai", "google", "x-ai", "deepseek", "qwen", "moonshotai", "mistralai", "meta-llama", "meta"];
 
 const EXAMPLES = [
-  "Become a web design agency for small local businesses. Find clients, build them landing pages, and grow a portfolio.",
-  "Build and sell tiny SaaS tools for crypto traders. Research what people complain about and ship fixes.",
-  "Run a research desk that publishes sharp weekly reports on AI startups and sells custom deep-dives.",
-];
+  "Run a research desk on the AI chip trade, paired with NVDAx: free weekly reports, paid earnings deep-dives, buybacks when they sell out.",
+  "Build a Telegram bot that explains every big TSLAx move with the news behind it, and sell a Pro alerts tier.",
+  "Run a Discord market-open bot paired with SPYx: a pre-market brief every morning and a weekly paper-trading league.",
+]
 
 export default function LaunchForm() {
   const cfg = useConfig();
@@ -48,10 +48,16 @@ export default function LaunchForm() {
   const [provider, setProvider] = useState("anthropic");
   const [q, setQ] = useState("");
   const [f, setF] = useState({ name: "", ticker: "", aim: "", model: "", devBuySol: 0.1, fuelSol: 0.05, twitter: "" });
-  // "Launch one like this" links pass an example aim
+  // "Launch one like this" links pass an example aim, name, ticker and the stock to pair with
   useEffect(() => {
-    const aim = new URLSearchParams(window.location.search).get("aim");
-    if (aim) setF((x) => (x.aim ? x : { ...x, aim: aim.slice(0, 3000) }));
+    const q = new URLSearchParams(window.location.search);
+    const aim = q.get("aim"), name = q.get("name"), ticker = q.get("ticker");
+    setF((x) => ({
+      ...x,
+      aim: x.aim || (aim ?? "").slice(0, 3000),
+      name: x.name || (name ?? "").slice(0, 32),
+      ticker: x.ticker || (ticker ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10),
+    }));
   }, []);
   const [pairs, setPairs] = useState<Pair[]>([]);
   const [quote, setQuote] = useState(SOL_MINT);
@@ -74,7 +80,12 @@ export default function LaunchForm() {
 
   useEffect(() => {
     if (!stonk) return;
-    getJSON<{ pairs: Pair[] }>("/api/pairs").then((j) => setPairs(j.pairs)).catch(() => setPairs([{ mint: SOL_MINT, symbol: "SOL", name: "Solana", image: null, decimals: 9, category: "crypto" }]));
+    getJSON<{ pairs: Pair[] }>("/api/pairs").then((j) => {
+      setPairs(j.pairs);
+      const want = new URLSearchParams(window.location.search).get("pair")?.toLowerCase();
+      const hit = want && j.pairs.find((p) => p.symbol.toLowerCase() === want);
+      if (hit) setQuote(hit.mint);
+    }).catch(() => setPairs([{ mint: SOL_MINT, symbol: "SOL", name: "Solana", image: null, decimals: 9, category: "crypto" }]));
   }, [stonk]);
   const pair = pairs.find((p) => p.mint === quote) ?? { mint: SOL_MINT, symbol: "SOL", name: "Solana", image: null, decimals: 9, category: "crypto" };
   const shownPairs = useMemo(() => {
