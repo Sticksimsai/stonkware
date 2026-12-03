@@ -11,7 +11,7 @@ import { SectionTitle } from "@/components/ui";
 type Ident = { scheme: string; address: string; pubSeed: string; roots: string[]; leavesPerTree: number; signedLaunches: number; params: { w: number; len: number; height: number } };
 
 export default function VerifyPage() {
-  const { data: id } = useApi<Ident>("/api/pq", 0);
+  const { data: id } = useApi<Ident>("/api/pq", 20000);
   const [q, setQ] = useState("");
   const [c, setC] = useState<CompanyDetail["company"] | null>(null);
   const [err, setErr] = useState("");
