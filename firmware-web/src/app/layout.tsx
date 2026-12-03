@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="wrap flex flex-col gap-4 text-xs text-mute sm:flex-row sm:items-center sm:justify-between">
                 <span className="flex items-center gap-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/brand/q-mark.png" alt="" width={22} height={22} className="opacity-80" />
+                  <img src="/brand/qw-mark.png" alt="" width={22} height={22} className="opacity-80" />
                   <span className="font-pixel text-[11px] tracking-wider">QUANTWARE · sealed, signed, verifiable</span>
                   <span className="leds"><i className="bg-cyan" /><i className="bg-lime" /><i className="bg-cream" /></span>
                 </span>

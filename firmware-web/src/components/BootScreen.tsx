@@ -5,7 +5,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { useReducedMotion } from "@/lib/hooks";
 
-// 24×24 pixel version of the mark (public/brand/q-mark.png)
+// 24×24 pixel version of the mark (public/brand/qw-mark.png)
 const G = [
   "...CCCCCCCCCCCCCCCCCC...",
   "..CCCCCCCCCCCCCCCCCCCC..",
