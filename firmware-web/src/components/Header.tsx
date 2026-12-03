@@ -49,7 +49,7 @@ export default function Header() {
       <div className="hdr-row wrap flex h-16 items-center gap-4 lg:gap-6">
         <Link href="/" className="group flex shrink-0 items-center gap-2.5">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/mark.png" alt="Quantware" width={32} height={32} className="breathe h-8 w-8 transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110" />
+          <img src="/brand/q-mark.png" alt="Quantware" width={32} height={32} className="breathe h-8 w-8 transition-transform duration-200 group-hover:-rotate-6 group-hover:scale-110" />
           <span className="glow hidden font-pixel text-[14px] tracking-wider text-cream sm:inline md:hidden lg:inline">QUANTWARE</span>
         </Link>
         <nav className="hidden items-center gap-6 border-l-2 border-line pl-6 md:flex">

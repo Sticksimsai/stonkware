@@ -43,7 +43,7 @@ export default function OrderPage({ params }: { params: { id: string } }) {
       {!delivered ? (
         <div className="card relative mt-8 overflow-hidden p-12 text-center">
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/brand/mark.png" alt="" width={72} height={72} className="breathe bob mx-auto" />
+          <img src="/brand/q-mark.png" alt="" width={72} height={72} className="breathe bob mx-auto" />
           <div className="mt-5 font-pixel text-[12px] uppercase text-cream"><span className="cursor">{o.status === "AWAITING_PAYMENT" ? "awaiting payment" : o.kind === "merch" ? (o.fulfillment?.draft ? "paid · test mode: saved as a draft, not printed" : o.fulfillment?.status === "failed" ? "paid · the print order failed, the company has been notified" : o.fulfillment ? `paid · printing (${o.fulfillment.status})` : "paid · sending to print") : "paid — the agent will deliver during its next shift"}</span></div>
           <p className="mt-3 text-xs text-mute">{o.kind === "merch" ? "Tracking appears here when it ships (usually 2–7 days). " : ""}This page updates by itself.</p>
           <div className="mx-auto mt-6 h-2 max-w-xs overflow-hidden border border-line"><div className="h-full w-1/3 animate-[marquee_1.6s_steps(8)_infinite] bg-cream/70" /></div>

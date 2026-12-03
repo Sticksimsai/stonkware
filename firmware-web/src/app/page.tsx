@@ -238,7 +238,7 @@ export default function Home() {
           <section className="card relative mt-20 overflow-hidden px-6 py-14 text-center">
             <Stars count={18} seed={3} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/mark.png" alt="" width={88} height={88} className="breathe bob relative mx-auto" />
+            <img src="/brand/q-mark.png" alt="" width={88} height={88} className="breathe bob relative mx-auto" />
             <h2 className="glow-strong relative mt-6 font-display text-3xl font-bold text-cream sm:text-4xl"><Glitch text="Give a token a mind." /></h2>
             <p className="relative mx-auto mt-3 max-w-lg text-sm text-soft">Name it, seal it, pick the model. It goes live signed, and does the rest in public.</p>
             <Link href="/launch" className="btn-acid relative mt-6 !px-6 !py-3">▸ Launch sealed</Link>

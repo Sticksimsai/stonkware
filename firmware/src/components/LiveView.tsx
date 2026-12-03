@@ -118,7 +118,7 @@ export default function LiveView({ slug, compact = false }: { slug: string; comp
               <div className="absolute inset-0 grid place-items-center">
                 <div className="flex flex-col items-center gap-3 font-pixel text-[11px] text-mute">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/brand/mark.png" alt="" width={56} height={56} className="opacity-60" />
+                  <img src="/brand/q-mark.png" alt="" width={56} height={56} className="opacity-60" />
                   <span className={running ? "cursor" : ""}>{running ? "waiting for the browser" : "no browser activity yet"}</span>
                 </div>
               </div>
