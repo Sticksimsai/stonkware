@@ -23,8 +23,11 @@ services:
     envVars:
       - key: NODE_VERSION
         value: "22"
+      # live on mainnet; this file is re-applied on every push, so keep it in sync with the dashboard
       - key: FIRMWARE_MODE
-        value: mock
+        value: live
+      - key: SOLANA_CLUSTER
+        value: mainnet-beta
       - key: DATABASE_URL
         value: file:/var/data/stonkware.db
       - key: VAULT_KEY
@@ -38,7 +41,7 @@ services:
       - key: RUN_SCHEDULER
         value: "1"
       - key: ALLOWED_ORIGINS
-        value: https://quantware.app,https://www.quantware.app,*.onrender.com
+        value: https://quantware.app,https://www.quantware.app,https://stonkware.com,https://www.stonkware.com,*.onrender.com
   - type: web
     name: stonkware-web
     runtime: node

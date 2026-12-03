@@ -490,3 +490,19 @@ html { scroll-behavior: smooth; }
   .reveal.in .stat-card::before { animation: none; transform: none; }
   .reveal.in .stat-icon { animation: none; }
 }
+
+/* ════════════════════════ page-load intro (BootScreen) ════════════════════════ */
+.q-boot-half { position: absolute; left: 0; right: 0; height: 50.5%; background: #03050c; transition: transform .5s cubic-bezier(.7,0,.2,1); }
+.q-boot-half::after { content: ""; position: absolute; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, #9d7bff, #38d9ff, transparent); opacity: 0; transition: opacity .15s; }
+.q-boot-top { top: 0; }
+.q-boot-top::after { bottom: 0; }
+.q-boot-bottom { bottom: 0; }
+.q-boot-bottom::after { top: 0; }
+.q-boot > .relative { transition: opacity .18s ease-in, transform .25s ease-in; }
+.q-boot-out { pointer-events: none; }
+.q-boot-out > .relative { opacity: 0; transform: scale(.96); }
+.q-boot-out .q-boot-half::after { opacity: 1; }
+.q-boot-out .q-boot-top { transform: translateY(-101%); transition-delay: .12s; }
+.q-boot-out .q-boot-bottom { transform: translateY(101%); transition-delay: .12s; }
+.q-boot-wave { position: absolute; left: -24px; right: -24px; height: 2px; background: linear-gradient(90deg, transparent, #9d7bff 20%, #38d9ff 50%, #9d7bff 80%, transparent); box-shadow: 0 0 12px #9d7bff; pointer-events: none; }
+.q-boot .grid > i { display: block; }
