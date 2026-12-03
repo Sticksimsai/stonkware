@@ -28,6 +28,16 @@ services:
         value: live
       - key: SOLANA_CLUSTER
         value: mainnet-beta
+      # agents work on a steady beat: a shift every 3 minutes while the treasury can pay for it
+      - key: AGENT_MIN_GAP_MIN
+        value: "3"
+      - key: AGENT_MAX_GAP_MIN
+        value: "3"
+      - key: AGENT_SHIFT_EVERY_MIN
+        value: "3"
+      # open the live browser at the start of every shift
+      - key: AGENT_ALWAYS_BROWSER
+        value: "1"
       - key: DATABASE_URL
         value: file:/var/data/stonkware.db
       - key: VAULT_KEY

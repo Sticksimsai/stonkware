@@ -192,6 +192,17 @@ export async function runShift(companyId: string): Promise<string | null> {
     return out.slice(0, 12_000);
   };
 
+  // Keep the live browser on for every shift (AGENT_ALWAYS_BROWSER=0 to open it only when a tool needs it).
+  // It starts on the company's own website, so the screen on its page is never blank.
+  if (process.env.AGENT_ALWAYS_BROWSER !== "0") {
+    try {
+      const b = await ctx.browser();
+      await b.open(siteUrlFor(c.slug));
+      const img = await b.screenshot();
+      if (img) await log.add("SHOT", "", { tool: "open_url", url: b.currentUrl(), image: img });
+    } catch (e) { await log.add("ERROR", `Couldn't open the browser at shift start: ${(e as Error).message.slice(0, 200)}`); }
+  }
+
   try {
     if (!env.openrouterKey) {
       await offlineShift(c, act, log);
