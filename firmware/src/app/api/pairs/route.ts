@@ -17,22 +17,39 @@ const OFFLINE: Pair[] = [
   { mint: "mock-spyx", symbol: "SPYx", name: "S&P 500 (mock)", image: null, decimals: 8, tokenProgram: null, category: "stock", launchable: true, launchLabReady: true },
 ];
 
-export const GET = handle(async () => {
-  if (env.launchVenue !== "stonkfun") return ok({ venue: env.launchVenue, pairs: [SOL] });
+// The enriched list is cached: fresh for a minute, then served stale while it refreshes in the background.
+let last: { at: number; body: Record<string, unknown> } | null = null;
+let refreshing: Promise<void> | null = null;
+
+async function build(): Promise<Record<string, unknown>> {
   try {
     const pairs = await launchPairs();
     // SOL first, then StonkFun's order
     const list = [SOL, ...pairs.filter((p) => p.mint !== WSOL_MINT)];
-    return ok({ venue: "stonkfun", pairs: await enrich(list), source: "stonkfun" });
+    return { venue: "stonkfun", pairs: await enrich(list), source: "stonkfun" };
   } catch (e) {
     if (isLive()) throw new Error(`StonkFun pairs unavailable: ${(e as Error).message.slice(0, 120)}`);
-    return ok({ venue: "stonkfun", pairs: await enrich(OFFLINE), source: "offline" });
+    return { venue: "stonkfun", pairs: await enrich(OFFLINE), source: "offline" };
   }
+}
+function refresh() {
+  refreshing ??= build().then((body) => { last = { at: Date.now(), body }; }).catch(() => {}).finally(() => { refreshing = null; });
+  return refreshing;
+}
+
+export const GET = handle(async () => {
+  if (env.launchVenue !== "stonkfun") return ok({ venue: env.launchVenue, pairs: [SOL] });
+  if (last && Date.now() - last.at < 60_000) return ok(last.body);
+  if (last) { void refresh(); return ok(last.body); }
+  const body = await build();
+  last = { at: Date.now(), body };
+  return ok(body);
 });
 
 /** Add logo, proper-case symbol, full name, price and 24h move (Jupiter), plus the picker shelf. */
 async function enrich(pairs: Pair[]) {
-  const info = await tokenInfo(pairs.filter((p) => !p.mint.startsWith("mock-")).map((p) => p.mint));
+  // community coins ("custom") aren't offered in the picker, so don't spend requests on them
+  const info = await tokenInfo(pairs.filter((p) => !p.mint.startsWith("mock-") && p.category !== "custom").map((p) => p.mint));
   return pairs.map((p) => {
     const t = info.get(p.mint);
     // Jupiter's symbol is the token's own (NVDAx, AAPLx); StonkFun upper-cases and sometimes respells them
