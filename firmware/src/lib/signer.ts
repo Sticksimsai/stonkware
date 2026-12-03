@@ -46,6 +46,7 @@ export type Intent =
   | { kind: "trade"; maxTopLevelSolOut: number } // buyback on the curve or via Jupiter
   | { kind: "claim-fees"; maxTopLevelSolOut: number }
   | { kind: "burn" }
+  | { kind: "memo" } // an on-chain note (post-quantum anchors); no SOL may leave beyond the network fee
   | { kind: "token-transfer" } // moving the company's tokens (e.g. dev buy to the creator); no SOL may leave
   | { kind: "transfer"; to: string; lamports: number }; // platform fee or approved payout
 
@@ -92,6 +93,7 @@ export function inspect(payer: PublicKey, ixs: TransactionInstruction[], treasur
   for (const ix of ixs) {
     const pid = ix.programId.toBase58();
     if (!ALLOWED.has(pid)) throw new SignerRefusal(`program not allow-listed: ${pid}`);
+    if (intent.kind === "memo" && pid !== PROGRAMS.memo && pid !== PROGRAMS.computeBudget) throw new SignerRefusal("memo intent allows only the memo program");
     if (pid !== PROGRAMS.system) continue;
     const type = SystemInstruction.decodeInstructionType(ix);
     if (type === "Transfer") {
@@ -113,7 +115,7 @@ export function inspect(payer: PublicKey, ixs: TransactionInstruction[], treasur
   }
   if (intent.kind === "transfer") {
     if (solOut !== intent.lamports) throw new SignerRefusal("unexpected SOL movement for transfer intent");
-  } else if (intent.kind === "burn" || intent.kind === "token-transfer") {
+  } else if (intent.kind === "burn" || intent.kind === "token-transfer" || intent.kind === "memo") {
     if (solOut > 0) throw new SignerRefusal(`${intent.kind} must not move SOL`);
   } else if (solOut > intent.maxTopLevelSolOut) {
     throw new SignerRefusal(`top-level SOL out ${solOut} exceeds intent cap ${intent.maxTopLevelSolOut}`);

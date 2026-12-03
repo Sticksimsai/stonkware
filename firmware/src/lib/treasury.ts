@@ -1,5 +1,6 @@
 // Treasury operations. The agent has full control; these functions only enforce physics
 // (balance, rent floor, optional caps) and hand every transaction to the isolated signer.
+import { attestLaunch } from "@/lib/pq/attest";
 import { PublicKey } from "@solana/web3.js";
 import { createBurnInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { and, eq, gte, inArray, sql, type AnyColumn } from "drizzle-orm";
@@ -118,6 +119,11 @@ export async function launch(companyId: string): Promise<Company> {
       ? `Launched on StonkFun, paired with ${c.quoteSymbol ?? "its quote token"}. The treasury is the coin's creator, so its share of every trade's fee funds the agent. The agent (${c.modelLabel}) now has full control.`
       : `Launched on Meteora. The treasury is the pool creator — its share of every trade's fee funds the agent from the first trade. The agent (${c.modelLabel}) now has full control.`, sig);
     if (stonk && isLive() && devBuy > 0) await payDevBuy(await getCompany(c.id)).catch((e) => console.error(`[launch] dev buy payout $${c.ticker}:`, (e as Error).message));
+    // post-quantum attestation of the launch details, anchored on-chain (best effort; retried by the scheduler)
+    const live = await getCompany(c.id);
+    await attestLaunch(live).then((a) => emit(c.id, "SYSTEM", "Launch signed (post-quantum)",
+      `The launch details were signed with a hash-based one-time key and anchored on Solana. Digest ${a.digest.slice(0, 16)}…`, a.memoSig))
+      .catch((e) => console.error(`[launch] attestation $${c.ticker}:`, (e as Error).message));
     return getCompany(c.id);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);

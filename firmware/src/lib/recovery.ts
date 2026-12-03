@@ -74,6 +74,8 @@ export async function retryLaunch(id: string): Promise<Company> {
         return getCompany(c.id);
       }
     }
+    // a sealed launch can only go live with its revealed details; never launch the placeholder
+    if (c.sealCommit && !c.sealRevealedAt) throw new Error("sealed launch was never revealed; refund it instead");
     // only take it over if nobody else moved it meanwhile (e.g. the creator's own confirm request)
     const moved = await db.update(C).set({ status: "LAUNCHING", fundingSig: c.fundingSig ?? `recovered:${c.id}` })
       .where(and(eq(C.id, c.id), eq(C.status, c.status))).returning({ id: C.id });
@@ -113,6 +115,13 @@ export async function recoverLaunches() {
   if (!isLive() || process.env.LAUNCH_RECOVERY === "0") return;
   const stuck = await stuckLaunches();
   for (const { c } of stuck) {
+    // sealed and never revealed: give the creator 30 minutes to finish, then refund (it can't be launched blind)
+    if (c.sealCommit && !c.sealRevealedAt) {
+      if (Date.now() - (c.createdAt?.getTime() ?? 0) < 30 * 60_000) continue;
+      try { console.log(`[recovery] refunding sealed launch ${c.slug}`); await refundLaunch(c.id, "sealed launch was never revealed"); }
+      catch (e) { console.error(`[recovery] ${c.slug}:`, (e as Error).message.slice(0, 200)); }
+      return;
+    }
     const a = attempts.get(c.id) ?? { n: 0, at: 0 };
     if (Date.now() - a.at < RETRY_GAP_MS) continue;
     attempts.set(c.id, { n: a.n + 1, at: Date.now() });

@@ -11,6 +11,7 @@ import { BotsSection, ConnectPanel, PackagesSection } from "@/components/Abiliti
 import LiveView from "@/components/LiveView";
 import PixelIcon from "@/components/PixelIcon";
 import PairLogo from "@/components/PairLogo";
+import VerifyLaunch from "@/components/VerifyLaunch";
 import { findPair, usePairs } from "@/lib/pairs";
 import { Glitch, Reveal } from "@/components/motion";
 import BuyOffer from "@/app/c/[slug]/BuyOffer";
@@ -72,12 +73,16 @@ export default function CompanyView({ slug, embedded = false }: { slug: string; 
       </div>
       )}
 
+      {live && !embedded && <VerifyLaunch company={c} sealed={c.sealed} />}
+
       {c.status === "FAILED" && <div className="mt-6"><ErrorBox message={`Launch failed: ${c.launchError}`} /></div>}
       {["PENDING_FUNDING", "LAUNCHING", "PAUSED"].includes(c.status) && (
         <div className="card mt-6 flex items-center gap-3 p-4 font-mono text-[12px] text-soft">
           <span className="text-cyan">●</span>
           <span className="flex-1">{c.status === "PENDING_FUNDING"
-            ? "Waiting for the creator's funding transaction to confirm. The token isn't live yet."
+            ? c.sealed
+              ? "Sealed launch: the name, ticker, job and image are encrypted until the coin goes live. Only a commitment to them is public."
+              : "Waiting for the creator's funding transaction to confirm. The token isn't live yet."
             : c.status === "LAUNCHING"
               ? `Launching the token on-chain (started ${ago(c.createdAt)}). Trading and the agent start once it's live. A launch stuck for more than 30 min is retried or refunded automatically.`
               : "This company is paused. The agent isn't taking shifts right now."}</span>

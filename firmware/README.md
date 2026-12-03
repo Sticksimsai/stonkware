@@ -24,6 +24,12 @@ you ─▶ name · ticker · aim · model
      └──────────── buybacks, anything it decides ◀──┴────────── revenue ◀───────────────┘
 ```
 
+## Post-quantum launch signatures and sealed launches
+
+- **Signed launches.** When a coin goes live, its public details (name, ticker, aim, model, pair, creator, mint, treasury, image hash, seal commitment) are signed with a hash-based one-time key: Winternitz (w=16, SHA-256) under a Merkle tree of 1,024 keys, derived from `VAULT_KEY`. A ledger (`pq_attestations`) makes sure a key never signs twice. The digest and tree root are anchored on Solana in a memo from the company's treasury. Code: `src/lib/pq/`.
+- **Verify.** Every company page has a Verify button, and `/verify` checks any company. The browser rebuilds the digest from the page, walks the 67 chains, climbs the Merkle path, compares with the published root (`/api/pq`) and finds the memo on-chain. No Stonkware server is trusted. Code: `../firmware-web/src/lib/pq.ts`.
+- **Sealed launches** (on by default in the launch form). The browser encrypts name, ticker, aim, model, link and image (AES-256-GCM, fresh key) and sends only ciphertext plus a SHA-256 commitment, which also rides in the deposit's memo. The key arrives with the confirmed deposit; the server checks it against the commitment, then launches, and publishes the key. A seal that doesn't open is refunded; one never revealed is refunded after 30 minutes. Code: `src/lib/seal.ts`.
+
 ## Hosting: Render
 
 - **`../render.yaml`**: runs this API (with a disk for the database) and the website on Render. See **`DEPLOY.md` → Render**.

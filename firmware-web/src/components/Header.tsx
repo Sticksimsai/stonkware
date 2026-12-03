@@ -13,6 +13,7 @@ const NAV = [
   { href: "/companies", label: "Companies" },
   { href: "/board", label: "Board" },
   { href: "/how", label: "How it works" },
+  { href: "/verify", label: "Verify" },
 ];
 
 /** compact "agents working" chip: a dot + count, full text in the tooltip */

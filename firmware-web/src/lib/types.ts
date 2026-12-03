@@ -48,6 +48,8 @@ export type CompanyDetail = {
     imageUrl: string | null; websiteUrl: string | null; links: { trade: string | null; chart: string | null; treasury: string | null };
     /** Missing on older backends; null when the company has no Hyperliquid account yet. */
     hyperliquid?: HyperliquidInfo | null;
+    /** sealed launch (details were encrypted until launch) */
+    sealed?: boolean;
   };
   offers: Offer[]; feed: FeedItem[]; ledger: LedgerRow[]; shifts: Shift[]; websiteFiles: string[]; ordersDelivered: number; media?: MediaItem[];
   bots?: BotInfo[]; packages?: PackageInfo[]; connectRequests?: ConnectRequest[];

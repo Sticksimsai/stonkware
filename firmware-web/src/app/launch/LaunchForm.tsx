@@ -8,6 +8,7 @@ import { getJSON, postForm, postJSON } from "@/lib/api";
 import { useConfig } from "@/lib/config";
 import { MOCK_WALLET, sendSol } from "@/lib/tx";
 import { usePairs, findPair, fmtUsd, fmtPct, SOL_MINT, SOL_PAIR } from "@/lib/pairs";
+import { sealLaunch, SEAL_MEMO_PREFIX } from "@/lib/pq";
 import PixelIcon, { type IconName } from "@/components/PixelIcon";
 import PairLogo, { PairedBadge } from "@/components/PairLogo";
 import type { Pair } from "@/lib/types";
@@ -76,6 +77,7 @@ export default function LaunchForm() {
     }));
   }, []);
   const [quote, setQuote] = useState(SOL_MINT);
+  const [sealed, setSealed] = useState(true);
   const [shelf, setShelf] = useState<NonNullable<Pair["group"]>>("stocks");
   const [pq, setPq] = useState("");
   const [image, setImage] = useState<File | null>(null);
@@ -127,15 +129,27 @@ export default function LaunchForm() {
     if (!creator) return modal.setVisible(true);
     setBusy(true);
     try {
-      setStage(1); setStatus("Registering…");
+      setStage(1);
       const fd = new FormData();
-      fd.append("payload", JSON.stringify({ ...f, creatorWallet: creator, ...(stonk ? { quoteMint: quote } : {}) }));
-      if (image) fd.append("image", image);
+      let key = "", commit = "";
+      if (sealed) {
+        setStatus("Sealing the details in your browser…");
+        const s = await sealLaunch({ name: f.name, ticker: f.ticker, aim: f.aim, model: f.model, twitter: f.twitter || null }, image);
+        key = s.key; commit = s.commit;
+        fd.append("payload", JSON.stringify({ sealed: s.blob, devBuySol: f.devBuySol, fuelSol: f.fuelSol, creatorWallet: creator, ...(stonk ? { quoteMint: quote } : {}) }));
+      } else {
+        setStatus("Registering…");
+        fd.append("payload", JSON.stringify({ ...f, creatorWallet: creator, ...(stonk ? { quoteMint: quote } : {}) }));
+        if (image) fd.append("image", image);
+      }
       const p = await postForm<{ id: string; slug: string; treasury: string; lamports: number }>("/api/launch/prepare", fd);
-      setStage(2); setStatus(mock ? "Simulating deposit…" : `Approve the ${(p.lamports / 1e9).toFixed(3)} SOL deposit in your wallet…`);
-      const sig = mock ? "mock" : await sendSol(connection, wallet, p.treasury, p.lamports);
-      setStage(3); setStatus(stonk ? `Launching on StonkFun (paired with ${pair.symbol}) and waking the agent…` : "Creating the Meteora pool and waking the agent…");
-      const done = await postJSON<{ slug: string }>("/api/launch/confirm", { id: p.id, signature: sig });
+      // keep the key until the launch confirms, so a dropped connection can be retried from this tab
+      if (sealed) try { sessionStorage.setItem(`seal:${p.id}`, key); } catch { /* private mode */ }
+      setStage(2); setStatus(mock ? "Simulating deposit…" : `Approve the ${(p.lamports / 1e9).toFixed(3)} SOL deposit in your wallet…${sealed ? " (it carries the seal's commitment)" : ""}`);
+      const sig = mock ? "mock" : await sendSol(connection, wallet, p.treasury, p.lamports, undefined, sealed ? `${SEAL_MEMO_PREFIX}${commit}` : undefined);
+      setStage(3); setStatus(`${sealed ? "Opening the seal, l" : "L"}${stonk ? `aunching on StonkFun (paired with ${pair.symbol}) and waking the agent…` : "aunching and waking the agent…"}`);
+      const done = await postJSON<{ slug: string }>("/api/launch/confirm", { id: p.id, signature: sig, ...(sealed ? { sealKey: key } : {}) });
+      if (sealed) try { sessionStorage.removeItem(`seal:${p.id}`); } catch { /* */ }
       setStage(4); setStatus("Agent awake. Opening its page…");
       setTimeout(() => router.push(`/c/${done.slug}`), 700);
     } catch (e) {
@@ -304,11 +318,18 @@ export default function LaunchForm() {
                 <p className="mt-1">Get free SOL at <a className="link text-cream" href="https://faucet.solana.com" target="_blank" rel="noreferrer">faucet.solana.com</a>. In Phantom, turn on Settings → Developer Settings → Testnet Mode to see your devnet balance.</p>
               </div>
             )}
+            <label className="seal-toggle notch flex cursor-pointer items-start gap-3 border-2 border-line p-3 hover:border-cream/40">
+              <input type="checkbox" className="mt-0.5 accent-[#38d9ff]" checked={sealed} onChange={(e) => setSealed(e.target.checked)} disabled={busy} />
+              <span className="text-xs text-soft">
+                <span className="flex items-center gap-1.5 font-pixel text-[10px] uppercase text-cream"><PixelIcon name="memory" size={12} glow={false} />Seal until launch</span>
+                Name, ticker, job and image are encrypted in your browser and only a commitment goes on-chain with your deposit. Nobody, us included, sees them until the coin is live.
+              </span>
+            </label>
             <button className="btn-acid w-full" disabled={!valid || busy} onClick={submit}>{busy ? "Launching…" : wallet.publicKey || mock ? "▸ Fund & launch" : "Connect wallet"}</button>
             {!valid && !busy && missing && <p className="text-center text-[11px] text-mute">Next: {missing}</p>}
             {busy && (
               <ol className="slide-in space-y-1.5 border-2 border-line bg-ink p-3 font-mono text-[11px]">
-                {["Register the company", "Fund the treasury", stonk ? `Launch on StonkFun, paired with ${pair.symbol}` : "Create the Meteora pool", "Wake the agent"].map((t, i) => (
+                {[sealed ? "Seal the details" : "Register the company", "Fund the treasury", stonk ? `Launch on StonkFun, paired with ${pair.symbol}` : "Create the Meteora pool", "Wake the agent"].map((t, i) => (
                   <li key={t} className={`flex items-center gap-2 ${stage > i + 1 ? "text-lime" : stage === i + 1 ? "text-cream" : "text-mute"}`}>
                     <span className="w-4">{stage > i + 1 ? "✓" : stage === i + 1 ? <span className="flicker">▸</span> : "·"}</span>{t}
                   </li>
@@ -327,6 +348,7 @@ export default function LaunchForm() {
                   : <li>· Each trade pays a {split.total / 100}% fee: <span className="text-lime">{split.company / 100}% to the company</span>, {split.firmware / 100}% Stonkware, {split.meteora / 100}% Meteora.</li>}
                 <li>· That money pays for the agent&apos;s thinking, tools and spending.</li>
                 <li>· The agent has full control of the treasury, website and business. You can&apos;t override it.</li>
+                <li>· Every launch is signed with a post-quantum (hash-based) one-time key and anchored on Solana, so anyone can check its details were never changed.</li>
               </ul>
             </details>
           </div>

@@ -30,7 +30,7 @@ export const GET = handle(async (_req: Request, { params }: { params: { slug: st
       id: c.id, slug: c.slug, name: c.name, ticker: c.ticker, aim: c.aim, tagline: c.tagline, twitter: c.twitter,
       model: c.model, modelLabel: c.modelLabel, status: c.status, launchError: c.launchError,
       creatorWallet: c.creatorWallet, treasuryPubkey: c.treasuryPubkey, mintPubkey: isPrelaunch(c) ? null : c.mintPubkey,
-      source: c.source, flagship: c.flagship, venue: c.venue, quoteMint: c.quoteMint, quoteSymbol: c.quoteSymbol, launchAt: c.launchAt, prelaunch: isPrelaunch(c), poolAddress: c.poolAddress, migrated: c.migrated,
+      sealed: !!c.sealCommit, source: c.source, flagship: c.flagship, venue: c.venue, quoteMint: c.quoteMint, quoteSymbol: c.quoteSymbol, launchAt: c.launchAt, prelaunch: isPrelaunch(c), poolAddress: c.poolAddress, migrated: c.migrated,
       lifetimeFees: c.lifetimeFees, lifetimeRevenue: c.lifetimeRevenue, lifetimeCompute: c.lifetimeCompute, lifetimeSpent: c.lifetimeSpent,
       tokensBurned: c.tokensBurned, sleepingUntil: c.sleepingUntil, lastRunAt: c.lastRunAt, createdAt: c.createdAt,
       balanceLamports,

@@ -1,4 +1,4 @@
-import { createCipheriv, createDecipheriv, randomBytes } from "crypto";
+import { createCipheriv, createDecipheriv, createHmac, randomBytes } from "crypto";
 import { env } from "./env";
 
 // AES-256-GCM envelope for secret keys at rest. In production put VAULT_KEY in a KMS/secret manager
@@ -13,6 +13,11 @@ function key(): Buffer {
     if (b.length === 32) return b;
   }
   throw new Error("VAULT_KEY must be 32 bytes, as hex (run `npm run keygen`) or base64.");
+}
+
+/** A 32-byte secret derived from VAULT_KEY for one purpose (e.g. the post-quantum signing identity). */
+export function derivedSecret(label: string): Uint8Array {
+  return new Uint8Array(createHmac("sha256", key()).update(`stonkware:${label}`).digest());
 }
 
 export function seal(plain: Uint8Array): string {

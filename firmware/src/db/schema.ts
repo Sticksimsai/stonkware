@@ -90,6 +90,14 @@ export const companies = sqliteTable(
     /** when the next shift is due, paced by what the treasury can afford (see lib/pace.ts) */
     nextShiftAt: ts("next_shift_at"),
     lastClaimAt: ts("last_claim_at"),
+
+    /** Sealed launch: SHA-256 commitment to the details (hex), the encrypted details until launch (JSON), the key
+     *  (hex, published once revealed) and when they were revealed. */
+    sealCommit: text("seal_commit"),
+    sealedBlob: text("sealed_blob"),
+    sealKey: text("seal_key"),
+    sealRevealedAt: ts("seal_revealed_at"),
+
     createdAt: ts("created_at").notNull().default(now()),
   },
   (t) => ({ statusIdx: index("companies_status_idx").on(t.status) }),
@@ -504,3 +512,27 @@ export const platformRevenue = sqliteTable("platform_revenue", {
   distributionId: text("distribution_id"),
   createdAt: ts("created_at").notNull().default(now()),
 });
+
+/** Post-quantum attestations (WOTS + Merkle, see lib/pq). One row per one-time key ever used: (tree, leaf) is
+ *  unique, so a key can never sign twice. */
+export const pqAttestations = sqliteTable(
+  "pq_attestations",
+  {
+    id: text("id").primaryKey().$defaultFn(createId),
+    companyId: text("company_id").references(() => companies.id, { onDelete: "set null" }),
+    /** launch */
+    kind: text("kind").notNull(),
+    tree: integer("tree").notNull(),
+    leaf: integer("leaf").notNull(),
+    /** canonical JSON that was signed, and its SHA-256 (hex) */
+    payload: text("payload").notNull().default(""),
+    digest: text("digest").notNull().default(""),
+    /** JSON { tree, leaf, wots[67], path[H] } in hex; empty if signing failed after the leaf was reserved */
+    signature: text("signature").notNull().default(""),
+    root: text("root").notNull().default(""),
+    /** Solana memo transaction anchoring the digest + root */
+    memoSig: text("memo_sig"),
+    createdAt: ts("created_at").notNull().default(now()),
+  },
+  (t) => ({ uniq: uniqueIndex("pq_attestations_leaf").on(t.tree, t.leaf), byCompany: index("pq_attestations_company").on(t.companyId) }),
+);
