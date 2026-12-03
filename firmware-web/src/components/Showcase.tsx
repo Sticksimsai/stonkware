@@ -228,7 +228,7 @@ function QdayPreview({ stage }: { stage: number }) {
             <div className="text-[10px] uppercase tracking-wider opacity-60">Q-Day Weekly · #12</div>
             <div className="font-display text-xl font-bold leading-tight">Watch logical qubits, not physical ones.</div>
             <div className="mt-3 flex h-20 items-end gap-2">
-              {bars.map((b, i) => <div key={i} className="flex-1 bg-[#9d7bff] transition-all duration-700" style={{ height: `${stage >= 3 ? b : 4}%`, opacity: 0.45 + i * 0.1 }} />)}
+              {bars.map((b, i) => <div key={i} className="flex-1 bg-[#2f8bff] transition-all duration-700" style={{ height: `${stage >= 3 ? b : 4}%`, opacity: 0.45 + i * 0.1 }} />)}
             </div>
             <div className="mt-1 flex justify-between text-[9px] opacity-50"><span>2021</span><span>error-corrected qubits (illustrative)</span><span>2026</span></div>
             <Pop show={stage >= 4}><span className="mt-3 inline-block bg-[#0b1222] px-3 py-1.5 text-[11px] text-[#eef2f8]">Chain exposure deep-dive · 0.4 SOL</span></Pop>
@@ -274,7 +274,7 @@ function LensPreview({ stage }: { stage: number }) {
       <div className="relative flex-1 p-4 text-[12px] leading-relaxed text-soft">
         <div className="notch border-2 border-line bg-ink p-3 font-mono text-[11px]"><div className="text-mute">swap</div><div className="mt-1 text-cream">1.00 SOL → 147.2 USDC</div><div className="mt-2 inline-block border border-line px-2 py-0.5 text-[10px]">Connect wallet</div></div>
         {stage >= 2 && (
-          <div className="slide-in absolute right-4 top-6 w-60 border-2 border-lime/60 bg-ink p-3 shadow-[0_0_20px_rgba(157,123,255,.15)]">
+          <div className="slide-in absolute right-4 top-6 w-60 border-2 border-lime/60 bg-ink p-3 shadow-[0_0_20px_rgba(47,139,255,.15)]">
             <div className="font-pixel text-[10px] uppercase text-cream">Quantum Lens</div>
             <div className="mt-2 space-y-1 font-mono text-[10px]">
               <div className="flex justify-between"><span className="text-mute">site connection</span><span className="text-lime">hybrid PQ ✓</span></div>

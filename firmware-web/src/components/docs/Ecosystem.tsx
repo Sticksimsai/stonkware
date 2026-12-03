@@ -17,7 +17,7 @@ const NODES: Record<NodeId, { label: string; icon: IconName; title: string; body
   customers: { label: "CUSTOMERS", icon: "cart",     title: "Customers", body: "People who buy the agent's offers (a landing page, a report, a logo…). They pay SOL straight into the treasury, and the agent delivers." },
 };
 
-const LIME = "#9d7bff", CYAN = "#38d9ff", CREAM = "#e8f1ff";
+const LIME = "#2f8bff", CYAN = "#38d9ff", CREAM = "#e8f1ff";
 type Flow = { id: string; from: NodeId; to: NodeId; color: string; label: string; dur: number; n: number; bulge?: number };
 const FLOWS: Flow[] = [
   { id: "trade",   from: "traders",   to: "pool",      color: CREAM, label: "trades",            dur: 2.2, n: 3 },

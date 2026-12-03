@@ -5,35 +5,35 @@
 import { useEffect, useMemo, useState } from "react";
 import { useReducedMotion } from "@/lib/hooks";
 
-// 24×24 pixel map of the mark (same as public/brand/mark.png)
+// 24×24 pixel version of the mark (public/brand/mark.png)
 const G = [
   "...CCCCCCCCCCCCCCCCCC...",
   "..CCCCCCCCCCCCCCCCCCCC..",
   ".CCKKKKKKKKKKKKKKKKKKCC.",
   ".CKKKKKKKKKKKKKKKKKKKKC.",
-  ".CKKKKKKKKQQQQKKKKKKKKC.",
-  ".CKKKKKKKQQKKQQKKKKKKKC.",
-  ".CKKKKKKQQKKKKQQKKKYYKC.",
-  ".CKKVVKKQKKKKKKQKKKYYKC.",
-  ".CKKKKVVQVVKKVVQVVKKKKC.",
-  ".CKKKKKKQKKVVKKQKKVVKKC.",
-  ".CKKKKKKQQKKKKQQKKKKKKC.",
-  ".CKKKKKKKQQKKQQKKKKKKKC.",
-  ".CKKKKKKKKQQQQQKKKKKKKC.",
-  ".CKKKKKKKKKKKKQQKKKKKKC.",
-  ".CKKKKKKKKKKKKKQQKKKKKC.",
+  ".CKQQKKKKKKKKKKKKKKKKKC.",
+  ".CKQKKKKKKQQQQQKKKKKKKC.",
+  ".CKKKKKKKQQQQQQQKKKKKKC.",
+  ".CKKKKKKKQQKKKQQKKKKKKC.",
+  ".CKKKKKKKQQKKKQQKKKKKKC.",
+  ".CKKKKKKKQQKKKQQKKKKKKC.",
+  ".CKKKKKKKQQKQQQQKKKKKKC.",
+  ".CKKKKKKKQQQQQQQKKKKKKC.",
+  ".CKKKKKKKKQQQQQQQKKKKKC.",
+  ".CKKKKKKKKKKKKKQQKKKQKC.",
+  ".CKKKKKKKKKKKKKKKKKQQKC.",
   ".CCKKKKKKKKKKKKKKKKKKCC.",
   ".CCCCCCCCCCCCCCCCCCCCCC.",
-  ".CCNCNCNCCCCCCCCYYVVRRC.",
-  ".CCNCNCNCCCCCCCCYYVVRRC.",
+  ".CCNCNCNCCCCCCCCYYBBVVC.",
+  ".CCNCNCNCCCCCCCCYYBBVVC.",
   ".CCCCCCCCCCCCCCCCCCCCCC.",
   "..CCCCCCCCCCCCCCCCCCCC..",
   "....DDDDDDDDDDDDDDDD....",
   "....DDDDDDDDDDDDDDDD....",
-  "......NNNNNNNNNNNN......",
+  "......DDDDDDDDDDDD......",
 ];
-const COLOR: Record<string, string> = { C: "#e8f1ff", K: "#05060f", Q: "#e8f1ff", V: "#9d7bff", Y: "#38d9ff", R: "#ff4d6d", D: "#b8c4e8", N: "#1a2042" };
-const NOISE = ["#9d7bff", "#38d9ff", "#e8f1ff", "#1a2742", "#1a2742", "#0b1222"];
+const COLOR: Record<string, string> = { C: "#dff1ff", K: "#03060d", Q: "#cfeaff", B: "#1fb6ff", V: "#0a5cff", Y: "#00e5ff", D: "#6fb2ef", N: "#0b1a33" };
+const NOISE = ["#2f8bff", "#00e5ff", "#cfeaff", "#1a2742", "#1a2742", "#0b1222"];
 const NAME = "QUANTWARE";
 const GLYPHS = "▓▒░█▚▞01#%@?";
 
@@ -108,7 +108,7 @@ export default function BootScreen() {
             {Array.from(NAME, (c, i) => <span key={i} className={i < settledName ? "" : "text-lime/70"}>{i < settledName ? c : f >= nameFrom - 2 ? GLYPHS[Math.floor(rand(i, f) * GLYPHS.length)] : " "}</span>)}
           </div>
           <div className={`mt-2 font-mono text-[11px] text-mute transition-opacity duration-300 ${settledName === NAME.length ? "opacity-100" : "opacity-0"}`}>sealed until launch · signed for good</div>
-          <div className="mt-5 h-[2px] w-40 bg-line"><div className="h-full bg-lime shadow-[0_0_8px_#9d7bff]" style={{ width: `${progress * 100}%` }} /></div>
+          <div className="mt-5 h-[2px] w-40 bg-line"><div className="h-full bg-lime shadow-[0_0_8px_#2f8bff]" style={{ width: `${progress * 100}%` }} /></div>
         </div>
       </div>
     </div>
