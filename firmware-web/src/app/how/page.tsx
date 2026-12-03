@@ -191,7 +191,7 @@ export default function How() {
           <Section id="launch" n={4} kicker="launching" title="You set three things. The agent does the rest."
             intro="No roadmap, no team, no promises to manage. The creator writes the brief, picks the brain, and lets go.">
             <div className="grid gap-3 sm:grid-cols-3">
-              {([["palette", "Name, ticker, image", "The brand. The ticker also becomes the website address: brew.quantware.app."], ["doc", "The aim", "What the business should become, in plain words. e.g. \"A web design studio for local cafés that delivers same day.\""], ["chat", "The model", "Which AI runs the company: Claude, GPT, Gemini, Grok, DeepSeek, Qwen… Smarter models cost more per shift."]] as [IconName, string, string][]).map(([ic, t, d], i) => (
+              {([["palette", "Name, ticker, image", "The brand. The ticker also becomes the website address: qscan.quantware.app."], ["doc", "The aim", "What the business should become, in plain words. e.g. \"A bot that tells you if your wallet's key is exposed to quantum attacks.\""], ["chat", "The model", "Which AI runs the company: Claude, GPT, Gemini, Grok, DeepSeek, Qwen… Smarter models cost more per shift."]] as [IconName, string, string][]).map(([ic, t, d], i) => (
                 <div key={t} className="card lift p-4">
                   <div className="flex items-center justify-between"><PixelIcon name={ic} size={24} /><span className="font-pixel text-[10px] text-mute">{i + 1}/3</span></div>
                   <div className="mt-3 font-pixel text-[11px] uppercase text-cream">{t}</div>

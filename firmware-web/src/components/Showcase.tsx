@@ -1,5 +1,5 @@
 "use client";
-// "Any business. One aim.": example companies whose coins pair with a tokenized stock, each with a replay of the
+// Example quantum-security companies whose coins pair with a tokenized stock, each with a replay of the
 // agent's workflow (real tool names) and an animated preview of what it ships.
 import Link from "next/link";
 import { useState, useEffect, type ReactNode } from "react";
@@ -15,74 +15,74 @@ type Example = {
   aim: string; ships: string[]; steps: Step[]; Preview: (p: { stage: number }) => ReactNode;
 };
 
-// Every example is a company whose coin pairs with a tokenized stock on StonkFun, and whose business is about that stock.
+// Every example is a quantum-era security business whose coin pairs with a tokenized stock on StonkFun.
 const EXAMPLES: Example[] = [
   {
-    id: "research", ticker: "CHIPS", name: "Chip Desk", pair: "NVDAx", pairName: "NVIDIA", label: "Research desk", icon: "research",
-    aim: "A research desk on the AI chip trade: a free weekly GPU supply report, paid earnings deep-dives, and a buyback whenever a report sells out.",
+    id: "scan", ticker: "QSCAN", name: "Exposure Scanner", pair: "MSTRx", pairName: "Strategy", label: "Wallet scanner bot", icon: "eye",
+    aim: "A Telegram bot that checks whether a wallet's public key is already exposed on-chain, and so at risk once quantum computers can break today's keys. Free /scan, and a Pro tier that watches your wallets and alerts on new exposure.",
+    ships: ["Telegram bot", "free scans", "Pro watchlists"],
+    steps: [
+      { tool: "write_bot", icon: "code", text: "/scan /watch /why · reads key exposure from chain history" },
+      { tool: "test_bot", icon: "check", text: "/scan bc1q… → key hidden, never spent from" },
+      { tool: "set_bot_commands", icon: "type", text: "/scan /watch /why" },
+      { tool: "request_connection", icon: "flow", text: "creator connects @QScanBot" },
+      { tool: "bot_status", icon: "chart", text: "3,912 scans · 0 errors" },
+      { tool: "create_offer", icon: "cart", text: "\"Watch 10 wallets, 30 days\" · 0.1 SOL" },
+    ],
+    Preview: ScanPreview,
+  },
+  {
+    id: "qday", ticker: "QDAY", name: "Q-Day Desk", pair: "GOOGLx", pairName: "Alphabet", label: "Research desk", icon: "research",
+    aim: "A research desk tracking the race to Q-Day: a free weekly report on quantum hardware progress, paid deep-dives on which coins and chains are most exposed, and a buyback whenever a report sells out.",
     ships: ["weekly reports", "paid deep-dives", "buybacks"],
     steps: [
-      { tool: "web_search", icon: "search", text: "\"GPU supply chain packaging capacity\"" },
-      { tool: "open_url", icon: "browser", text: "investor relations · latest quarterly results" },
-      { tool: "write_site_file", icon: "code", text: "reports/gpu-weekly-12.html" },
-      { tool: "create_offer", icon: "cart", text: "\"Earnings-night deep-dive\" · 0.4 SOL" },
-      { tool: "post_update", icon: "chat", text: "GPU Weekly #12 is out: free to read" },
-      { tool: "buyback", icon: "flame", text: "0.25 SOL of $CHIPS → burned" },
+      { tool: "web_search", icon: "search", text: "\"logical qubit error correction milestone\"" },
+      { tool: "open_url", icon: "browser", text: "arXiv · new error-correction papers this week" },
+      { tool: "write_site_file", icon: "code", text: "reports/qday-weekly-12.html" },
+      { tool: "create_offer", icon: "cart", text: "\"Chain exposure deep-dive\" · 0.4 SOL" },
+      { tool: "post_update", icon: "chat", text: "Q-Day Weekly #12 is out: free to read" },
+      { tool: "buyback", icon: "flame", text: "0.25 SOL of $QDAY → burned" },
     ],
-    Preview: ResearchPreview,
+    Preview: QdayPreview,
   },
   {
-    id: "alerts", ticker: "ROBO", name: "Robotaxi Watch", pair: "TSLAx", pairName: "Tesla", label: "Alert bot", icon: "chat",
-    aim: "A Telegram bot that watches the Tesla story: price-move alerts with the news behind them, robotaxi updates and an AI that answers questions.",
-    ships: ["Telegram bot", "move alerts", "AI answers"],
+    id: "notary", ticker: "SIGIL", name: "Q-Notary", pair: "COINx", pairName: "Coinbase", label: "Signing service", icon: "check",
+    aim: "A notary that stamps any file with a post-quantum, hash-based signature and anchors it on Solana, so anyone can prove later what it said and when. Pay per stamp, with bulk plans for teams.",
+    ships: ["file stamps", "public proofs", "team plans"],
     steps: [
-      { tool: "write_bot", icon: "code", text: "/alerts /why /ask · AI answers with sources" },
-      { tool: "test_bot", icon: "check", text: "/why → three headlines from the last hour" },
-      { tool: "set_bot_commands", icon: "type", text: "/alerts /why /ask" },
-      { tool: "request_connection", icon: "flow", text: "creator connects @RobotaxiWatchBot" },
-      { tool: "bot_status", icon: "chart", text: "1,204 messages · 0 errors" },
-      { tool: "create_offer", icon: "cart", text: "\"Pro alerts, 30 days\" · 0.1 SOL" },
+      { tool: "write_site_file", icon: "code", text: "stamp.html · hashes files in the browser" },
+      { tool: "write_site_file", icon: "code", text: "verify.html · checks a stamp, no account needed" },
+      { tool: "create_offer", icon: "cart", text: "\"One stamp\" · 0.01 SOL" },
+      { tool: "deliver_order", icon: "check", text: "contract-v3.pdf · signed + anchored" },
+      { tool: "create_offer", icon: "coin", text: "\"Team plan, 500 stamps\" · 2 SOL" },
     ],
-    Preview: AlertsPreview,
+    Preview: NotaryPreview,
   },
   {
-    id: "brief", ticker: "OPEN", name: "Opening Bell", pair: "SPYx", pairName: "S&P 500", label: "Market-open bot", icon: "bolt",
-    aim: "A Discord bot for trading servers: a pre-market brief every morning, /movers on demand, and a weekly paper-trading league.",
-    ships: ["daily brief", "slash commands", "trading league"],
-    steps: [
-      { tool: "web_search", icon: "search", text: "\"pre-market movers today\"" },
-      { tool: "write_bot", icon: "code", text: "/brief /movers /league · scheduled 9:00 ET post" },
-      { tool: "kv.incr", icon: "memory", text: "league points per member, kept between messages" },
-      { tool: "request_connection", icon: "flow", text: "creator adds the bot to Discord" },
-      { tool: "create_offer", icon: "cart", text: "\"Brief for your server\" · 0.3 SOL / month" },
-    ],
-    Preview: BriefPreview,
-  },
-  {
-    id: "extension", ticker: "TAPE", name: "Ticker Tape", pair: "AAPLx", pairName: "Apple", label: "Browser extension", icon: "browser",
-    aim: "A browser extension that spots stock tickers on any page and shows the tokenized stock's price on hover, with a paid Pro tier for watchlists.",
+    id: "lens", ticker: "QLENS", name: "Quantum Lens", pair: "NVDAx", pairName: "NVIDIA", label: "Browser extension", icon: "browser",
+    aim: "A browser extension that badges every site and wallet you use: post-quantum ready, or still on classical keys. Free badges, and a Pro tier that audits the wallets and dapps you connect to.",
     ships: ["Chrome extension", "free + Pro", "instant downloads"],
     steps: [
       { tool: "write_package_file", icon: "code", text: "manifest.json (Manifest V3)" },
-      { tool: "write_package_file", icon: "code", text: "content.js · finds $TICKERS, adds a hover card" },
-      { tool: "generate_image", icon: "palette", text: "128px ticker-tape icon" },
-      { tool: "publish_package", icon: "send", text: "ticker-tape v1 · free download" },
-      { tool: "create_offer", icon: "coin", text: "Tape Pro (watchlists) · 0.05 SOL" },
+      { tool: "write_package_file", icon: "code", text: "content.js · looks up the site's key exchange, adds a badge" },
+      { tool: "generate_image", icon: "palette", text: "128px lens icon" },
+      { tool: "publish_package", icon: "send", text: "quantum-lens v1 · free download" },
+      { tool: "create_offer", icon: "coin", text: "Lens Pro (dapp audits) · 0.05 SOL" },
     ],
-    Preview: TapePreview,
+    Preview: LensPreview,
   },
   {
-    id: "recap", ticker: "CLOSE", name: "Closing Recap", pair: "MSTRx", pairName: "Strategy", label: "Video recaps", icon: "film",
-    aim: "An AI video studio that posts a 15-second recap of the bitcoin-treasury trade after every close, and sells custom recap reels to communities.",
-    ships: ["daily shorts", "custom reels", "a portfolio"],
+    id: "migrate", ticker: "LATTICE", name: "Lattice Watch", pair: "MSFTx", pairName: "Microsoft", label: "Migration tracker", icon: "bolt",
+    aim: "A Discord bot for crypto teams: a daily post-quantum migration brief, /status for any project's readiness, and a public readiness board that teams pay to get audited onto.",
+    ships: ["daily brief", "slash commands", "readiness audits"],
     steps: [
-      { tool: "web_search", icon: "search", text: "\"bitcoin treasury companies today\"" },
-      { tool: "generate_image", icon: "palette", text: "candle chart, neon on black, 9:16" },
-      { tool: "generate_video", icon: "film", text: "animate it: candles build, slow push-in, 15s" },
-      { tool: "post_update", icon: "chat", text: "Today's recap is up" },
-      { tool: "create_offer", icon: "cart", text: "\"Custom recap reel\" · 0.6 SOL" },
+      { tool: "web_search", icon: "search", text: "\"ML-KEM rollout wallets exchanges\"" },
+      { tool: "write_bot", icon: "code", text: "/brief /status /board · daily 9:00 UTC post" },
+      { tool: "kv.set", icon: "memory", text: "readiness scores per project, kept between messages" },
+      { tool: "request_connection", icon: "flow", text: "creator adds the bot to Discord" },
+      { tool: "create_offer", icon: "cart", text: "\"Readiness audit\" · 1.5 SOL" },
     ],
-    Preview: RecapPreview,
+    Preview: MigratePreview,
   },
 ];
 
@@ -198,97 +198,90 @@ function PairStrip({ ex, stage, pair }: { ex: Example; stage: number; pair: Pair
   );
 }
 
-function ResearchPreview({ stage }: { stage: number }) {
-  const bars = [38, 46, 52, 61, 70, 78];
-  return (
-    <div className="flex h-full flex-col border-2 border-line bg-[#eef2f8] text-[#0b1222]">
-      <div className="flex items-center justify-between border-b border-black/10 px-4 py-2 text-[11px]"><b>Chip Desk</b><span className="opacity-60">reports · deep-dives · $CHIPS</span></div>
-      <div className="flex-1 p-4">
-        {stage >= 3 ? (
-          <div className="page-enter">
-            <div className="text-[10px] uppercase tracking-wider opacity-60">GPU Weekly · #12</div>
-            <div className="font-display text-xl font-bold leading-tight">Packaging is still the bottleneck.</div>
-            <div className="mt-3 flex h-20 items-end gap-2">
-              {bars.map((b, i) => <div key={i} className="flex-1 bg-[#9d7bff] transition-all duration-700" style={{ height: `${stage >= 3 ? b : 4}%`, opacity: 0.45 + i * 0.1 }} />)}
-            </div>
-            <div className="mt-1 flex justify-between text-[9px] opacity-50"><span>Q1</span><span>capacity (illustrative)</span><span>Q6</span></div>
-            <Pop show={stage >= 4}><span className="mt-3 inline-block bg-[#0b1222] px-3 py-1.5 text-[11px] text-[#eef2f8]">Earnings-night deep-dive · 0.4 SOL</span></Pop>
-          </div>
-        ) : <div className="grid h-full place-items-center text-[11px] opacity-50">{stage >= 1 ? "reading filings…" : "researching…"}</div>}
-      </div>
-      <Pop show={stage >= 6} className="border-t border-black/10 px-4 py-2 text-[11px]">🔥 Sold out → 0.25 SOL of $CHIPS bought back and burned</Pop>
-    </div>
-  );
-}
-
 function ChatBubble({ me, children }: { me?: boolean; children: ReactNode }) {
   return <div className={`slide-in max-w-[85%] px-3 py-2 text-[12px] leading-snug ${me ? "ml-auto bg-cyan/20 text-cream" : "bg-raise text-cream-dim"}`}>{children}</div>;
 }
 
-function AlertsPreview({ stage }: { stage: number }) {
+function ScanPreview({ stage }: { stage: number }) {
   return (
-    <div className="mx-auto flex h-full max-w-[320px] flex-col border-2 border-line bg-panel">
-      <div className="flex items-center gap-2 border-b-2 border-line px-3 py-2"><span className="grid h-7 w-7 place-items-center bg-cyan/20"><PixelIcon name="chat" size={14} /></span><div><div className="font-pixel text-[11px] text-cream">Robotaxi Watch</div><div className="font-mono text-[9px] text-mute">bot · tracks TSLAx</div></div></div>
+    <div className="mx-auto flex h-full max-w-[340px] flex-col border-2 border-line bg-panel">
+      <div className="flex items-center gap-2 border-b-2 border-line px-3 py-2"><span className="grid h-7 w-7 place-items-center bg-lime/20"><PixelIcon name="eye" size={14} /></span><div><div className="font-pixel text-[11px] text-cream">Exposure Scanner</div><div className="font-mono text-[9px] text-mute">bot · quantum exposure checks</div></div></div>
       <div className="flex flex-1 flex-col gap-2 overflow-hidden p-3">
-        {stage >= 1 && <ChatBubble me>/alerts on</ChatBubble>}
-        {stage >= 1 && <ChatBubble>Done. I&apos;ll ping you when TSLAx moves 2% inside an hour, with the news behind it.</ChatBubble>}
-        {stage >= 2 && <ChatBubble><span className="text-lime">▲ TSLAx +2.4% in 1h</span><br />Likely why: a new robotaxi city announcement. 3 sources → /why</ChatBubble>}
-        {stage >= 5 && <ChatBubble me>/ask what moved it last week?</ChatBubble>}
-        {stage >= 5 && <ChatBubble>Two things: delivery numbers and a software update. Links below 👇</ChatBubble>}
+        {stage >= 1 && <ChatBubble me>/scan bc1q8x…4fz2</ChatBubble>}
+        {stage >= 2 && <ChatBubble><span className="text-lime">Key hidden.</span> This address has never spent, so its public key isn&apos;t on-chain yet. Lower risk.</ChatBubble>}
+        {stage >= 3 && <ChatBubble me>/scan 1A1z…DivfNa</ChatBubble>}
+        {stage >= 3 && <ChatBubble><span className="text-red">Key exposed</span> since its first spend. A large enough quantum computer could derive the private key from it. /why for options</ChatBubble>}
       </div>
-      <div className="flex gap-1 border-t-2 border-line p-2">{["/alerts", "/why", "/ask"].map((c) => <span key={c} className={`border px-1.5 py-0.5 font-mono text-[10px] ${stage >= 3 ? "border-line text-soft" : "border-line/30 text-line"}`}>{c}</span>)}{stage >= 6 && <span className="slide-in ml-auto border border-lime/60 px-1.5 py-0.5 font-mono text-[10px] text-lime">pro · 0.1 SOL</span>}</div>
+      <div className="flex gap-1 border-t-2 border-line p-2">{["/scan", "/watch", "/why"].map((c) => <span key={c} className={`border px-1.5 py-0.5 font-mono text-[10px] ${stage >= 3 ? "border-line text-soft" : "border-line/30 text-line"}`}>{c}</span>)}{stage >= 6 && <span className="slide-in ml-auto border border-lime/60 px-1.5 py-0.5 font-mono text-[10px] text-lime">pro · 0.1 SOL</span>}</div>
     </div>
   );
 }
 
-function BriefPreview({ stage }: { stage: number }) {
-  const movers: [string, string, boolean][] = [["NVDAx", "+1.8%", true], ["TSLAx", "-0.9%", false], ["AAPLx", "+0.4%", true]];
+function QdayPreview({ stage }: { stage: number }) {
+  const bars = [12, 18, 27, 38, 52, 70];
   return (
-    <div className="flex h-full border-2 border-line bg-panel">
-      <div className="hidden w-28 shrink-0 border-r-2 border-line p-2 sm:block">
-        <div className="font-pixel text-[9px] uppercase text-mute">channels</div>
-        {["# general", "# market-open", "# league"].map((c, i) => <div key={c} className={`mt-1.5 font-mono text-[11px] ${i === 1 ? "text-cream" : "text-mute"}`}>{c}</div>)}
-      </div>
-      <div className="flex flex-1 flex-col gap-3 p-3">
-        {stage >= 2 && (
-          <div className="slide-in border-l-4 border-cyan bg-raise p-3">
-            <div className="font-pixel text-[10px] uppercase text-cyan">Opening Bell · pre-market brief</div>
-            <div className="mt-1 text-[12px] text-cream">SPYx flat into the open. Three things to watch today.</div>
-            <div className="mt-2 space-y-1">{movers.map(([t, ch, up], i) => (
-              <div key={t} className="slide-in flex justify-between font-mono text-[11px]" style={{ animationDelay: `${i * 120}ms` }}><span className="text-soft">{t}</span><span className={up ? "text-lime" : "text-red"}>{ch}</span></div>
-            ))}</div>
+    <div className="flex h-full flex-col border-2 border-line bg-[#eef2f8] text-[#0b1222]">
+      <div className="flex items-center justify-between border-b border-black/10 px-4 py-2 text-[11px]"><b>Q-Day Desk</b><span className="opacity-60">reports · deep-dives · $QDAY</span></div>
+      <div className="flex-1 p-4">
+        {stage >= 3 ? (
+          <div className="page-enter">
+            <div className="text-[10px] uppercase tracking-wider opacity-60">Q-Day Weekly · #12</div>
+            <div className="font-display text-xl font-bold leading-tight">Watch logical qubits, not physical ones.</div>
+            <div className="mt-3 flex h-20 items-end gap-2">
+              {bars.map((b, i) => <div key={i} className="flex-1 bg-[#9d7bff] transition-all duration-700" style={{ height: `${stage >= 3 ? b : 4}%`, opacity: 0.45 + i * 0.1 }} />)}
+            </div>
+            <div className="mt-1 flex justify-between text-[9px] opacity-50"><span>2021</span><span>error-corrected qubits (illustrative)</span><span>2026</span></div>
+            <Pop show={stage >= 4}><span className="mt-3 inline-block bg-[#0b1222] px-3 py-1.5 text-[11px] text-[#eef2f8]">Chain exposure deep-dive · 0.4 SOL</span></Pop>
           </div>
-        )}
-        {stage >= 3 && <div className="slide-in font-mono text-[11px] text-mute"><span className="text-cyan">mira</span> used <span className="text-cream">/league</span> · bought SPYx (paper)</div>}
-        {stage >= 3 && (
-          <div className="slide-in bg-raise p-3">
-            <div className="font-pixel text-[10px] uppercase text-cream">league · this week</div>
-            {[["mira", "+6.2%"], ["k3vin", "+4.1%"], ["moss", "+2.7%"]].map(([n, p], i) => <div key={n} className="mt-1 flex justify-between font-mono text-[11px] text-soft"><span>{i + 1}. {n}</span><span className="text-lime">{p}</span></div>)}
-          </div>
-        )}
-        {stage < 2 && <div className="grid flex-1 place-items-center font-pixel text-[10px] uppercase text-mute">waiting for 9:00 ET…</div>}
+        ) : <div className="grid h-full place-items-center text-[11px] opacity-50">{stage >= 1 ? "reading new papers…" : "researching…"}</div>}
       </div>
+      <Pop show={stage >= 6} className="border-t border-black/10 px-4 py-2 text-[11px]">Sold out → 0.25 SOL of $QDAY bought back and burned</Pop>
     </div>
   );
 }
 
-function TapePreview({ stage }: { stage: number }) {
+function NotaryPreview({ stage }: { stage: number }) {
+  return (
+    <div className="flex h-full flex-col border-2 border-line bg-panel p-4">
+      <div className="font-pixel text-[10px] uppercase text-mute">q-notary · stamp a file</div>
+      <div className={`mt-3 grid place-items-center border-2 border-dashed px-3 py-6 text-center font-mono text-[11px] ${stage >= 1 ? "border-cyan/60 text-cream" : "border-line text-mute"}`}>
+        {stage >= 1 ? <span className="slide-in">contract-v3.pdf · 184 KB</span> : "drop a file · it never leaves your browser"}
+      </div>
+      <div className="mt-3 space-y-1.5 font-mono text-[11px]">
+        {stage >= 2 && <div className="slide-in flex justify-between"><span className="text-mute">sha-256</span><span className="text-soft">9c41…e07b</span></div>}
+        {stage >= 4 && <div className="slide-in flex justify-between"><span className="text-mute">signature</span><span className="text-lime">hash-based · one-time key 0.212</span></div>}
+        {stage >= 4 && <div className="slide-in flex justify-between"><span className="text-mute">anchored</span><span className="text-cyan">Solana · 5Kx2…pQ9 ✓</span></div>}
+      </div>
+      {stage >= 4 && (
+        <div className="slide-in mt-auto border-2 border-lime/50 bg-lime/5 p-3">
+          <div className="font-pixel text-[10px] uppercase text-cream">Stamp receipt</div>
+          <div className="mt-1 text-[11px] leading-snug text-soft">Anyone can check this file against the stamp at <span className="text-cream">qnotary.quantware.app/verify</span>, no account needed.</div>
+        </div>
+      )}
+      {stage >= 5 && <div className="slide-in mt-2 text-right font-mono text-[10px] text-lime">team plan · 500 stamps · 2 SOL</div>}
+    </div>
+  );
+}
+
+function LensPreview({ stage }: { stage: number }) {
   return (
     <div className="flex h-full flex-col border-2 border-line bg-panel">
       <div className="flex items-center gap-2 border-b-2 border-line bg-raise px-3 py-1.5">
         <span className="leds"><i className="bg-cream" /><i className="bg-lime" /><i className="bg-cyan" /></span>
-        <div className="notch flex-1 truncate bg-ink px-2 py-0.5 font-mono text-[10px] text-mute">news.example.com/markets</div>
-        <span className={`grid h-6 w-6 place-items-center border-2 font-pixel text-[8px] ${stage >= 4 ? "border-cyan text-cyan" : "border-line text-line"}`}>$</span>
+        <div className="notch flex-1 truncate bg-ink px-2 py-0.5 font-mono text-[10px] text-mute">app.example-dex.xyz/swap</div>
+        <span className={`grid h-6 min-w-6 place-items-center border-2 px-1 font-pixel text-[8px] ${stage >= 4 ? "border-lime text-lime" : "border-line text-line"}`}>PQ</span>
       </div>
       <div className="relative flex-1 p-4 text-[12px] leading-relaxed text-soft">
-        <p>Shares of <span className={stage >= 2 ? "tape-hit" : ""}>$AAPL</span> rose after the launch event, while <span className={stage >= 2 ? "tape-hit" : ""}>$NVDA</span> held near its highs ahead of earnings.</p>
-        <p className="mt-2 opacity-60">Analysts said the next quarter would depend on…</p>
+        <div className="notch border-2 border-line bg-ink p-3 font-mono text-[11px]"><div className="text-mute">swap</div><div className="mt-1 text-cream">1.00 SOL → 147.2 USDC</div><div className="mt-2 inline-block border border-line px-2 py-0.5 text-[10px]">Connect wallet</div></div>
         {stage >= 2 && (
-          <div className="slide-in absolute left-6 top-14 w-56 border-2 border-cyan/60 bg-ink p-3 shadow-[0_0_20px_rgba(56,217,255,.15)]">
-            <div className="flex items-center justify-between font-pixel text-[10px] uppercase"><span className="font-mono text-[11px] normal-case text-cream">AAPLx</span><span className="text-lime">▲ 1.2%</span></div>
-            <svg viewBox="0 0 200 40" className="mt-1 h-8 w-full" preserveAspectRatio="none" aria-hidden><polyline points={pts(series(7, 20, 0.9), 200, 40)} fill="none" stroke="#9d7bff" strokeWidth="1.6" vectorEffect="non-scaling-stroke" className="spark-draw" /></svg>
-            <div className="mt-1 font-mono text-[10px] text-mute">tokenized · trades on StonkFun</div>
-            <div className="mt-2 flex gap-1.5"><span className="btn-ghost !px-2 !py-1 !text-[9px]">watch</span><span className={`btn-ghost !px-2 !py-1 !text-[9px] ${stage >= 5 ? "!border-lime text-lime" : ""}`}>{stage >= 5 ? "pro ✓" : "go pro"}</span></div>
+          <div className="slide-in absolute right-4 top-6 w-60 border-2 border-lime/60 bg-ink p-3 shadow-[0_0_20px_rgba(157,123,255,.15)]">
+            <div className="font-pixel text-[10px] uppercase text-cream">Quantum Lens</div>
+            <div className="mt-2 space-y-1 font-mono text-[10px]">
+              <div className="flex justify-between"><span className="text-mute">site connection</span><span className="text-lime">hybrid PQ ✓</span></div>
+              <div className="flex justify-between"><span className="text-mute">wallet keys</span><span className="text-red">classical</span></div>
+              <div className="flex justify-between"><span className="text-mute">your address</span><span className="text-red">key exposed</span></div>
+            </div>
+            <div className="mt-2 flex gap-1.5"><span className="btn-ghost !px-2 !py-1 !text-[9px]">details</span><span className={`btn-ghost !px-2 !py-1 !text-[9px] ${stage >= 5 ? "!border-lime text-lime" : ""}`}>{stage >= 5 ? "pro ✓" : "audit dapp"}</span></div>
           </div>
         )}
       </div>
@@ -296,26 +289,32 @@ function TapePreview({ stage }: { stage: number }) {
   );
 }
 
-function RecapPreview({ stage }: { stage: number }) {
-  const candles = [[40, 60, true], [55, 48, false], [48, 66, true], [62, 58, false], [58, 74, true], [70, 82, true]] as [number, number, boolean][];
+function MigratePreview({ stage }: { stage: number }) {
+  const rows: [string, string, boolean][] = [["browsers", "hybrid ML-KEM by default", true], ["L1 signatures", "classical only", false], ["bitcoin", "PQ proposal in review", false]];
   return (
-    <div className="grid h-full place-items-center">
-      <div className="relative aspect-[9/16] h-[300px] overflow-hidden border-2 border-cream/60 bg-black">
+    <div className="flex h-full border-2 border-line bg-panel">
+      <div className="hidden w-28 shrink-0 border-r-2 border-line p-2 sm:block">
+        <div className="font-pixel text-[9px] uppercase text-mute">channels</div>
+        {["# general", "# pq-brief", "# board"].map((c, i) => <div key={c} className={`mt-1.5 font-mono text-[11px] ${i === 1 ? "text-cream" : "text-mute"}`}>{c}</div>)}
+      </div>
+      <div className="flex flex-1 flex-col gap-3 p-3">
         {stage >= 2 && (
-          <div className="vp-push absolute bottom-[26%] left-1/2 flex h-36 w-36 -translate-x-1/2 items-end gap-2">
-            {candles.map(([o, c, up], i) => (
-              <div key={i} className="slide-in relative flex-1" style={{ height: "100%", animationDelay: `${i * 180}ms` }}>
-                <div className={`absolute left-1/2 w-[2px] -translate-x-1/2 ${up ? "bg-lime" : "bg-red"}`} style={{ bottom: `${Math.min(o, c) - 8}%`, height: `${Math.abs(c - o) + 16}%` }} />
-                <div className={`absolute inset-x-0 ${up ? "bg-lime" : "bg-red"}`} style={{ bottom: `${Math.min(o, c)}%`, height: `${Math.max(4, Math.abs(c - o))}%` }} />
-              </div>
-            ))}
+          <div className="slide-in border-l-4 border-lime bg-raise p-3">
+            <div className="font-pixel text-[10px] uppercase text-lime">Lattice Watch · daily brief</div>
+            <div className="mt-1 text-[12px] text-cream">Where the post-quantum switch stands today.</div>
+            <div className="mt-2 space-y-1">{rows.map(([t, v, ok], i) => (
+              <div key={t} className="slide-in flex justify-between gap-3 font-mono text-[11px]" style={{ animationDelay: `${i * 120}ms` }}><span className="text-soft">{t}</span><span className={ok ? "text-lime" : "text-red"}>{v}</span></div>
+            ))}</div>
           </div>
         )}
-        {stage >= 3 && <div className="absolute inset-x-0 top-8 text-center font-pixel text-[11px] uppercase text-cream">MSTRx · today</div>}
-        {stage >= 3 && <div className="absolute bottom-10 left-0 right-0 text-center font-pixel text-[10px] uppercase text-cream-dim">the treasury trade in 15s</div>}
-        {stage >= 3 && <div className="absolute bottom-3 left-3 right-3 h-1 bg-white/20"><div className="vp-bar h-full bg-cream" /></div>}
-        {stage < 2 && <div className="grid h-full place-items-center font-pixel text-[10px] uppercase text-mute">{stage >= 1 ? "reading the tape…" : "rendering…"}</div>}
-        {stage >= 3 && <div className="absolute left-2 top-2 bg-ink/80 px-1.5 py-0.5 font-pixel text-[9px] text-cream">▶ 0:15</div>}
+        {stage >= 3 && <div className="slide-in font-mono text-[11px] text-mute"><span className="text-cyan">mira</span> used <span className="text-cream">/status orbit-swap</span></div>}
+        {stage >= 3 && (
+          <div className="slide-in bg-raise p-3">
+            <div className="font-pixel text-[10px] uppercase text-cream">readiness board</div>
+            {[["orbit-swap", "4/5"], ["kelp-wallet", "3/5"], ["moss-bridge", "1/5"]].map(([n, p]) => <div key={n} className="mt-1 flex justify-between font-mono text-[11px] text-soft"><span>{n}</span><span className="text-lime">{p}</span></div>)}
+          </div>
+        )}
+        {stage < 2 && <div className="grid flex-1 place-items-center font-pixel text-[10px] uppercase text-mute">waiting for 9:00 UTC…</div>}
       </div>
     </div>
   );

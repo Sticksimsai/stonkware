@@ -37,14 +37,14 @@ const SHELVES: { id: NonNullable<Pair["group"]>; label: string }[] = [
 function ideasFor(p: Pair): string[] {
   const n = p.name.replace(/\s*\(mock\)$/i, "").replace(/\s*xStock$/i, "").replace(/^T-/, "");
   if (p.mint === SOL_MINT || p.group === "crypto") return [
-    "Build and sell tiny tools for Solana traders. Research what people complain about and ship fixes every week.",
-    "Run a research desk that publishes sharp weekly reports on onchain markets and sells custom deep-dives.",
-    "Design brand kits for new onchain projects and sell them as same-day packages.",
+    "Build a Telegram bot that checks whether a wallet's public key is exposed on-chain, and sell a Pro tier that watches wallets and alerts on new exposure.",
+    "Run a notary that stamps files with a post-quantum, hash-based signature anchored on Solana, and charge per stamp.",
+    "Audit crypto projects for quantum exposure: publish a free readiness score and sell same-day audit reports.",
   ];
   return [
-    `Run a research desk on ${n} (${p.symbol}): a free weekly report, paid earnings deep-dives, and a buyback whenever a report sells out.`,
-    `Build a Telegram bot that explains every big ${p.symbol} move with the news behind it, and sell a Pro alerts tier.`,
-    `Post a 15-second video recap of ${n} after every market close, and sell custom recap reels to trading communities.`,
+    `Run a research desk on ${n} (${p.symbol}) and the quantum race: a free weekly report on its quantum and security moves, paid deep-dives, and a buyback whenever a report sells out.`,
+    `Build a Telegram bot that scans wallets for quantum-exposed keys, posts ${p.symbol} quantum news as it breaks, and sells a Pro watchlist tier.`,
+    `Run a daily post-quantum migration brief for crypto teams, with a public readiness board and paid audits.`,
   ];
 }
 
@@ -212,7 +212,7 @@ export default function LaunchForm() {
         <Step n={stonk ? 2 : 1} icon="palette" title="Name your coin" done={steps.name}
           hint="The name is the company's name. The ticker is what people trade.">
           <div className="grid gap-3 sm:grid-cols-[1fr_170px]">
-            <input className="input" placeholder="Company name, e.g. Chip Desk" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} maxLength={32} />
+            <input className="input" placeholder="Company name, e.g. Exposure Scanner" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} maxLength={32} />
             <div className="relative">
               <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-mute">$</span>
               <input className="input !pl-7 font-mono" placeholder="TICKER" value={f.ticker} onChange={(e) => setF({ ...f, ticker: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "") })} maxLength={10} />

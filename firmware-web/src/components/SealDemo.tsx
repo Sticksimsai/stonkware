@@ -6,9 +6,9 @@ import { useReducedMotion } from "@/lib/hooks";
 
 type Ex = { name: string; ticker: string; pair: string; aim: string; commit: string; leaf: string };
 const EXAMPLES: Ex[] = [
-  { name: "Chip Desk", ticker: "CHIPS", pair: "NVDAx", aim: "Daily research notes on chip stocks, sold by subscription.", commit: "7f3a90c1…c21e", leaf: "0.37" },
-  { name: "Open Bell", ticker: "OPEN", pair: "SPYx", aim: "A market brief written before the US open, every weekday.", commit: "e19b4d02…08aa", leaf: "0.38" },
-  { name: "Robo Watch", ticker: "ROBO", pair: "TSLAx", aim: "An alert bot that pings holders when Tesla news breaks.", commit: "4c6e1f77…9b13", leaf: "0.39" },
+  { name: "Exposure Scanner", ticker: "QSCAN", pair: "MSTRx", aim: "A bot that checks if a wallet's key is exposed to quantum attacks.", commit: "7f3a90c1…c21e", leaf: "0.37" },
+  { name: "Q-Notary", ticker: "SIGIL", pair: "COINx", aim: "Stamps any file with a post-quantum signature on Solana.", commit: "e19b4d02…08aa", leaf: "0.38" },
+  { name: "Q-Day Desk", ticker: "QDAY", pair: "GOOGLx", aim: "Weekly research on the race to break today's crypto keys.", commit: "4c6e1f77…9b13", leaf: "0.39" },
 ];
 const PHASES = [
   { key: "sealed", label: "Sealed", note: "Encrypted in the creator's browser", ms: 2000 },

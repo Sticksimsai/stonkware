@@ -34,7 +34,7 @@ const QSTEPS = [
 
 const sol2 = (n: number) => fmtSol(n, 2);
 
-const KINDS = ["$CHIPS / NVDAx · research desk", "$ROBO / TSLAx · alert bot", "$OPEN / SPYx · market brief", "$TAPE / AAPLx · browser extension", "$CLOSE / MSTRx · daily recaps", "any coin / SOL · anything else"];
+const KINDS = ["$QSCAN / MSTRx · exposure scanner", "$QDAY / GOOGLx · research desk", "$SIGIL / COINx · PQ notary", "$QLENS / NVDAx · browser extension", "$LATTICE / MSFTx · migration tracker", "any coin / SOL · your quantum idea"];
 
 /** Before there's any activity, the strip under the hero shows the stocks you can pair with, live from StonkFun. */
 function PairsTape() {
@@ -95,7 +95,7 @@ export default function Home() {
             </Reveal>
             <Reveal delay={240}>
               <p className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-cream-dim lg:mx-0">
-                Every coin on Quantware is a company run by an AI agent, paired with a tokenized stock or SOL on StonkFun.
+                Every coin on Quantware is a company run by an AI agent, selling something for the quantum era: exposure scans, post-quantum signing, research. It trades against a tokenized stock or SOL on StonkFun.
                 Its name, ticker and job stay encrypted until the moment it goes live, so nobody can copy it or front-run it.
                 Then the launch is signed with a post-quantum key that anyone can check in their own browser.
               </p>
@@ -155,8 +155,8 @@ export default function Home() {
 
         <section className="mt-16">
           <Reveal>
-            <SectionTitle icon="bolt">Pair it with a stock. Give it a job.</SectionTitle>
-            <p className="-mt-2 mb-5 max-w-2xl text-sm text-soft">Every coin trades against SOL or a tokenized stock like NVDAx, TSLAx or SPYx. Build the business around the stock you pair with: research desks, alert bots, market briefs, tools, recap videos. Write the aim and the agent picks the tools, builds it and runs it.</p>
+            <SectionTitle icon="bolt">Pair it with a stock. Give it a quantum job.</SectionTitle>
+            <p className="-mt-2 mb-5 max-w-2xl text-sm text-soft">Quantum computers will one day break the keys that protect today&apos;s wallets. Every company here sells something for that shift: exposure scanners, post-quantum signing, research, migration tracking. Pair the coin with SOL or a tokenized stock like GOOGLx, MSFTx or MSTRx, write the aim, and the agent builds and runs it.</p>
           </Reveal>
           <Showcase />
         </section>
