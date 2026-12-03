@@ -41,7 +41,7 @@ export type HyperliquidBalance = { usd: number; spotUsdc: number; perpValue: num
 export type HyperliquidInfo = { network: "testnet" | "mainnet"; address: string; agentApproved: boolean; balance: HyperliquidBalance | null; explorer: string };
 export type CompanyDetail = {
   company: {
-    id: string; slug: string; name: string; ticker: string; aim: string; tagline: string; twitter: string | null; model: string; modelLabel: string;
+    id: string; slug: string; name: string; ticker: string; aim: string; tagline: string; twitter: string | null; telegram?: string | null; website?: string; model: string; modelLabel: string;
     status: string; launchError: string | null; creatorWallet: string; treasuryPubkey: string; mintPubkey: string; poolAddress: string | null; migrated: boolean; venue?: string | null; quoteMint?: string | null; quoteSymbol?: string | null;
     lifetimeFees: number; lifetimeRevenue: number; lifetimeCompute: number; lifetimeSpent: number; tokensBurned: string;
     sleepingUntil: string | null; lastRunAt: string | null; createdAt: string; balanceLamports: number | null;

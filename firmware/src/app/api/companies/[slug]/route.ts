@@ -1,4 +1,5 @@
 // Everything a company page needs in one call.
+import { tokenPageUrl } from "@/lib/links";
 import { companyPage } from "@/lib/queries";
 import { stonkfunTokenUrl } from "@/lib/stonkfun";
 import { env, explorer, hlExplorer } from "@/lib/env";
@@ -27,7 +28,7 @@ export const GET = handle(async (_req: Request, { params }: { params: { slug: st
   const hlBal = hlOn && c.status === "LIVE" && c.hlAddress ? await hlBalance(c.hlAddress).catch(() => null) : null;
   return ok({
     company: {
-      id: c.id, slug: c.slug, name: c.name, ticker: c.ticker, aim: c.aim, tagline: c.tagline, twitter: c.twitter,
+      id: c.id, slug: c.slug, name: c.name, ticker: c.ticker, aim: c.aim, tagline: c.tagline, twitter: c.twitter, telegram: c.telegram, website: tokenPageUrl(c.slug),
       model: c.model, modelLabel: c.modelLabel, status: c.status, launchError: c.launchError,
       creatorWallet: c.creatorWallet, treasuryPubkey: c.treasuryPubkey, mintPubkey: isPrelaunch(c) ? null : c.mintPubkey,
       sealed: !!c.sealCommit, source: c.source, flagship: c.flagship, venue: c.venue, quoteMint: c.quoteMint, quoteSymbol: c.quoteSymbol, launchAt: c.launchAt, prelaunch: isPrelaunch(c), poolAddress: c.poolAddress, migrated: c.migrated,

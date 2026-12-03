@@ -52,10 +52,10 @@ async function reserveLeaf(companyId: string, kind: string): Promise<{ id: strin
 }
 
 /** The exact fields a launch attestation covers. firmware-web rebuilds this from the public company API. */
-export function launchPayload(c: Pick<Company, "name" | "ticker" | "aim" | "model" | "twitter" | "quoteMint" | "creatorWallet" | "mintPubkey" | "treasuryPubkey" | "sealCommit"> & { image: Buffer | Uint8Array | null }) {
+export function launchPayload(c: Pick<Company, "name" | "ticker" | "aim" | "model" | "twitter" | "telegram" | "quoteMint" | "creatorWallet" | "mintPubkey" | "treasuryPubkey" | "sealCommit"> & { image: Buffer | Uint8Array | null }) {
   return {
     v: 1, kind: "launch",
-    name: c.name, ticker: c.ticker, aim: c.aim, model: c.model, twitter: c.twitter || null,
+    name: c.name, ticker: c.ticker, aim: c.aim, model: c.model, twitter: c.twitter || null, telegram: c.telegram || null,
     quoteMint: c.quoteMint || null, creatorWallet: c.creatorWallet, mint: c.mintPubkey, treasury: c.treasuryPubkey,
     image: c.image && c.image.length ? createHash("sha256").update(c.image).digest("hex") : null,
     seal: c.sealCommit || null,

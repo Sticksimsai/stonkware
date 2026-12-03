@@ -30,7 +30,7 @@ test("canonical JSON ignores key order", () => {
 
 test("sealed details open only with the right key and match their commitment", () => {
   const key = randomBytes(32);
-  const details: SealedDetails = { v: 1, name: "Robotaxi Watch", ticker: "ROBO", aim: "Explain every big TSLAx move in a Telegram bot.", model: "anthropic/claude-sonnet-4.5", twitter: null, image: null };
+  const details: SealedDetails = { v: 1, name: "Robotaxi Watch", ticker: "ROBO", aim: "Explain every big TSLAx move in a Telegram bot.", model: "anthropic/claude-sonnet-4.5", twitter: null, telegram: null, image: null };
   const iv = randomBytes(12);
   const c = createCipheriv("aes-256-gcm", key, iv);
   const ct = Buffer.concat([c.update(canonical(details)), c.final(), c.getAuthTag()]);
@@ -49,4 +49,15 @@ test("memo intent: only the memo program, and no SOL may leave", async () => {
   inspect(t, [memo], t, { kind: "memo" });
   assert.throws(() => inspect(t, [memo, SystemProgram.transfer({ fromPubkey: t, toPubkey: Keypair.generate().publicKey, lamports: 1 })], t, { kind: "memo" }), SignerRefusal);
   assert.throws(() => inspect(t, [new TransactionInstruction({ programId: new PublicKey(PROGRAMS.token), keys: [], data: Buffer.alloc(1) })], t, { kind: "memo" }), SignerRefusal);
+});
+
+import { normalizeTelegram, normalizeX } from "../src/lib/links";
+test("social links normalize to canonical URLs", () => {
+  assert.equal(normalizeX("@quantware"), "https://x.com/quantware");
+  assert.equal(normalizeX("twitter.com/QuantWare/"), "https://x.com/QuantWare");
+  assert.equal(normalizeX("https://x.com/i/communities/123"), "https://x.com/i/communities/123");
+  assert.equal(normalizeX("not a link!"), null);
+  assert.equal(normalizeTelegram("@qbitdaily"), "https://t.me/qbitdaily");
+  assert.equal(normalizeTelegram("https://t.me/+AbC123"), "https://t.me/+AbC123");
+  assert.equal(normalizeTelegram(""), null);
 });

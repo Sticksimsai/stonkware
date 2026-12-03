@@ -4,7 +4,7 @@ import { env, isLive } from "./env";
 
 export type MetaInput = {
   companyId: string; image: Buffer; mime: string; name: string; symbol: string; description: string;
-  twitter?: string | null; website?: string | null;
+  twitter?: string | null; telegram?: string | null; website?: string | null;
 };
 
 export async function uploadMetadata(m: MetaInput): Promise<string> {
@@ -24,6 +24,6 @@ async function pin(body: Blob, filename: string): Promise<string> {
 
 async function viaPinata(m: MetaInput): Promise<string> {
   const image = m.image.length ? await pin(new Blob([new Uint8Array(m.image)], { type: m.mime }), "image") : `${env.siteUrl}/api/image/${m.companyId}`;
-  const meta = { name: m.name, symbol: m.symbol, description: m.description, image, twitter: m.twitter || undefined, website: m.website || undefined, createdOn: env.siteUrl };
+  const meta = { name: m.name, symbol: m.symbol, description: m.description, image, twitter: m.twitter || undefined, telegram: m.telegram || undefined, website: m.website || undefined, external_url: m.website || undefined, extensions: { website: m.website || undefined, twitter: m.twitter || undefined, telegram: m.telegram || undefined }, createdOn: env.appUrl };
   return pin(new Blob([JSON.stringify(meta)], { type: "application/json" }), "metadata.json");
 }

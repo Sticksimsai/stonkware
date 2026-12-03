@@ -58,7 +58,7 @@ export const POST = handle(async (req: Request) => {
       let slug = base;
       for (let i = 2; await db.query.companies.findFirst({ where: eq(schema.companies.slug, slug) }); i++) slug = `${base}-${i}`;
       await db.update(schema.companies).set({
-        slug, name: details.name, ticker: details.ticker, aim: details.aim, tagline: details.aim.slice(0, 140), twitter: details.twitter || null,
+        slug, name: details.name, ticker: details.ticker, aim: details.aim, tagline: details.aim.slice(0, 140), twitter: details.twitter || null, telegram: details.telegram || null,
         model: model.id, modelLabel: model.label, image, imageMime: mime, sealKey, sealedBlob: null, sealRevealedAt: new Date(),
       }).where(eq(schema.companies.id, c.id));
       await emit(c.id, "SYSTEM", "Seal opened", `The details matched the commitment ${c.sealCommit.slice(0, 16)}… made before launch.`);

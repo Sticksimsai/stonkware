@@ -506,3 +506,8 @@ html { scroll-behavior: smooth; }
 .q-boot-out .q-boot-bottom { transform: translateY(101%); transition-delay: .12s; }
 .q-boot-wave { position: absolute; left: -24px; right: -24px; height: 2px; background: linear-gradient(90deg, transparent, #2f8bff 20%, #38d9ff 50%, #2f8bff 80%, transparent); box-shadow: 0 0 12px #2f8bff; pointer-events: none; }
 .q-boot .grid > i { display: block; }
+
+/* example launches: a scan beam crosses the card that's going live */
+@keyframes ex-scan { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.ex-scan { background: linear-gradient(90deg, transparent, rgba(47,139,255,.18) 45%, rgba(0,232,255,.35) 50%, rgba(47,139,255,.18) 55%, transparent); animation: ex-scan .9s ease-out both; }
+@media (prefers-reduced-motion: reduce) { .ex-scan { animation: none; display: none; } }

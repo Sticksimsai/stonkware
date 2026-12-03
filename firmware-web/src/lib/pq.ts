@@ -68,11 +68,11 @@ export async function sha256Bytes(b: Uint8Array) { return hex(await sha256(b)); 
 
 /** Launch payload rebuilt from the company's public fields (must match firmware/src/lib/pq/attest.ts). */
 export function launchPayload(c: {
-  name: string; ticker: string; aim: string; model: string; twitter: string | null; quoteMint?: string | null;
+  name: string; ticker: string; aim: string; model: string; twitter: string | null; telegram?: string | null; quoteMint?: string | null;
   creatorWallet: string; mintPubkey: string; treasuryPubkey: string;
 }, imageHash: string | null, seal: string | null) {
   return {
-    v: 1, kind: "launch", name: c.name, ticker: c.ticker, aim: c.aim, model: c.model, twitter: c.twitter || null,
+    v: 1, kind: "launch", name: c.name, ticker: c.ticker, aim: c.aim, model: c.model, twitter: c.twitter || null, telegram: c.telegram || null,
     quoteMint: c.quoteMint || null, creatorWallet: c.creatorWallet, mint: c.mintPubkey, treasury: c.treasuryPubkey,
     image: imageHash, seal,
   };
@@ -80,7 +80,7 @@ export function launchPayload(c: {
 
 // ── sealed launches ──
 
-export type SealedDetails = { v: 1; name: string; ticker: string; aim: string; model: string; twitter: string | null; image: string | null };
+export type SealedDetails = { v: 1; name: string; ticker: string; aim: string; model: string; twitter: string | null; telegram: string | null; image: string | null };
 
 /** SHA-256(key ‖ canonical details), hex. */
 export const commitOf = async (key: Uint8Array, d: SealedDetails) => hex(await sha256(key, enc.encode(canonical(d))));
@@ -92,7 +92,7 @@ export async function sealLaunch(d: Omit<SealedDetails, "v" | "image">, image: F
   const key = crypto.getRandomValues(new Uint8Array(32));
   const k = await crypto.subtle.importKey("raw", key, "AES-GCM", false, ["encrypt"]);
   const imgBytes = image ? new Uint8Array(await image.arrayBuffer()) : null;
-  const details: SealedDetails = { v: 1, ...d, twitter: d.twitter || null, image: imgBytes ? await sha256Bytes(imgBytes) : null };
+  const details: SealedDetails = { v: 1, ...d, twitter: d.twitter || null, telegram: d.telegram || null, image: imgBytes ? await sha256Bytes(imgBytes) : null };
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv }, k, enc.encode(canonical(details))));
   let img: { ct: string; iv: string; mime: string } | undefined;

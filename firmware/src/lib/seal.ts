@@ -6,6 +6,7 @@
 import { createDecipheriv, createHash } from "crypto";
 import { z } from "zod";
 import { canonical } from "@/lib/pq/wots";
+import { TG_LINK, X_LINK } from "@/lib/links";
 
 export const SEAL_MEMO_PREFIX = "quantware:seal:v1 ";
 
@@ -23,7 +24,8 @@ export const SealedDetails = z.object({
   ticker: z.string().trim().regex(/^[A-Z0-9]{2,10}$/),
   aim: z.string().trim().min(20).max(3000),
   model: z.string().min(3).max(120),
-  twitter: z.string().trim().max(120).nullable(),
+  twitter: z.string().regex(X_LINK, "X link must look like https://x.com/yourname").nullable(),
+  telegram: z.string().regex(TG_LINK, "Telegram link must look like https://t.me/yourgroup").nullable(),
   image: z.string().regex(/^[0-9a-f]{64}$/).nullable(),
 });
 export type SealedDetails = z.infer<typeof SealedDetails>;

@@ -1,5 +1,6 @@
 // Step 1 of launch: register the company (identity + aim + model), create sealed treasury & mint keys,
 // and tell the creator how much to deposit. Nothing touches the chain yet.
+import { normalizeTelegram, normalizeX } from "@/lib/links";
 import { z } from "zod";
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/db";
@@ -28,7 +29,8 @@ const Body = z.object({
   model: z.string().min(3).max(120),
   devBuySol: z.number().min(0).max(50),
   fuelSol: z.number().min(0).max(50).default(FEES.defaultFuelSol),
-  twitter: z.string().trim().max(120).optional().or(z.literal("")),
+  twitter: z.string().trim().max(160).optional().or(z.literal("")),
+  telegram: z.string().trim().max(160).optional().or(z.literal("")),
   creatorWallet: z.string(),
   /** StonkFun quote token (from /api/pairs). Defaults to SOL. */
   quoteMint: z.string().min(3).max(64).optional(),
@@ -76,7 +78,7 @@ export const POST = handle(async (req: Request) => {
   const required = launchDeposit(lamports(b.devBuySol), lamports(b.fuelSol));
 
   const [c] = await db.insert(schema.companies).values({
-    slug, name: b.name, ticker: b.ticker, aim: b.aim, tagline: b.aim.slice(0, 140), image, imageMime, twitter: b.twitter || null,
+    slug, name: b.name, ticker: b.ticker, aim: b.aim, tagline: b.aim.slice(0, 140), image, imageMime, twitter: normalizeX(b.twitter), telegram: normalizeTelegram(b.telegram),
     model: model.id, modelLabel: model.label, creatorWallet: b.creatorWallet,
     treasuryPubkey: treasury.pubkey, treasurySecretEnc: treasury.sealed, mintPubkey: mint.pubkey, mintSecretEnc: mint.sealed, ...newHlKeys(),
     devBuySol: b.devBuySol, fuelSol: b.fuelSol, requiredLamports: required,

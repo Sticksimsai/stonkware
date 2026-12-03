@@ -17,7 +17,7 @@ type Att = {
   seal: { commit: string; revealed: boolean; revealedAt: string | null; key: string | null; depositSig: string | null; depositUrl: string | null; sealedAt: string } | null;
   identity: { pubSeed: string; roots: string[]; address: string; scheme: string } | null;
 };
-type Co = { slug: string; name: string; ticker: string; aim: string; model: string; twitter: string | null; quoteMint?: string | null; creatorWallet: string; mintPubkey: string; treasuryPubkey: string; imageUrl: string | null };
+type Co = { slug: string; name: string; ticker: string; aim: string; model: string; twitter: string | null; telegram?: string | null; quoteMint?: string | null; creatorWallet: string; mintPubkey: string; treasuryPubkey: string; imageUrl: string | null };
 type Row = { label: string; state: "wait" | "run" | "ok" | "fail" | "skip"; detail?: string; href?: string };
 
 const short = (h: string) => `${h.slice(0, 10)}…${h.slice(-6)}`;
@@ -90,7 +90,7 @@ export default function VerifyLaunch({ company, sealed }: { company: Co; sealed?
         push({ label: "Sealed launch", state: "skip", detail: `commitment ${short(s.commit)}: not revealed yet` });
       } else {
         pass = (await step("Re-open the seal with the published key", async () => {
-          const details: SealedDetails = { v: 1, name: company.name, ticker: company.ticker, aim: company.aim, model: company.model, twitter: company.twitter || null, image: imageHash };
+          const details: SealedDetails = { v: 1, name: company.name, ticker: company.ticker, aim: company.aim, model: company.model, twitter: company.twitter || null, telegram: company.telegram || null, image: imageHash };
           const c = await commitOf(unhex(s.key!), details);
           return c === s.commit ? { ok: true, detail: `SHA-256(key ‖ details) = ${short(c)}` } : { ok: false, detail: "the revealed details don't match the commitment" };
         })) && pass;

@@ -10,6 +10,7 @@ import PixelIcon, { TOOL_ICON, type IconName } from "@/components/PixelIcon";
 import { Glitch, Reveal, Stars, Ticker } from "@/components/motion";
 import Showcase from "@/components/Showcase";
 import SealDemo from "@/components/SealDemo";
+import ExampleLaunches from "@/components/ExampleLaunches";
 import { BootText, PhosphorField } from "@/components/fx";
 import PairLogo from "@/components/PairLogo";
 import { fmtPct, fmtUsd, usePairs } from "@/lib/pairs";
@@ -127,6 +128,14 @@ export default function Home() {
               <Stat icon={s.icon as IconName} label={s.label} value={s.v} format={s.f} />
             </Reveal>
           ))}
+        </section>
+
+        <section className="mt-16">
+          <Reveal>
+            <SectionTitle icon="flow">Example launches</SectionTitle>
+            <p className="-mt-2 mb-5 max-w-2xl text-sm text-soft">Six quantum-era companies, each sealed until it goes live. Tap one to launch your own version.</p>
+          </Reveal>
+          <ExampleLaunches />
         </section>
 
         <section className="mt-16">

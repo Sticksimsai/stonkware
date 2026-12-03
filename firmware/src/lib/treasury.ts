@@ -1,5 +1,6 @@
 // Treasury operations. The agent has full control; these functions only enforce physics
 // (balance, rent floor, optional caps) and hand every transaction to the isolated signer.
+import { tokenPageUrl } from "./links";
 import { attestLaunch } from "@/lib/pq/attest";
 import { PublicKey } from "@solana/web3.js";
 import { createBurnInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
@@ -86,7 +87,7 @@ export async function launch(companyId: string): Promise<Company> {
   try {
     const uri = c.metadataUri ?? (await uploadMetadata({
       companyId: c.id, image: c.image ?? Buffer.alloc(0), mime: c.imageMime ?? "image/png",
-      name: c.name, symbol: c.ticker, description: c.aim.slice(0, 500), twitter: c.twitter, website: siteUrlFor(c.slug),
+      name: c.name, symbol: c.ticker, description: c.aim.slice(0, 500), twitter: c.twitter, telegram: c.telegram, website: tokenPageUrl(c.slug),
     }));
     await db.update(C).set({ metadataUri: uri }).where(eq(C.id, c.id));
 

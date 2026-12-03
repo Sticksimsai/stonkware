@@ -25,6 +25,7 @@ export const companies = sqliteTable(
     image: blob("image", { mode: "buffer" }),
     imageMime: text("image_mime"),
     twitter: text("twitter"),
+    telegram: text("telegram"),
     /** OpenRouter model id, e.g. "anthropic/claude-sonnet-…". Fixed at launch. */
     model: text("model").notNull(),
     modelLabel: text("model_label").notNull(),

@@ -63,6 +63,8 @@ export default function CompanyView({ slug, embedded = false }: { slug: string; 
             {live && c.mintPubkey && !c.mintPubkey.startsWith("pending-") && (
               <button type="button" title="Copy contract address" onClick={() => navigator.clipboard?.writeText(c.mintPubkey).catch(() => null)} className="hover:text-cream">ca <span className="text-cream">{short(c.mintPubkey)}</span> ⧉</button>
             )}
+            {c.twitter && <a href={c.twitter} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:text-cream"><PixelIcon name="x" size={10} glow={false} />X ↗</a>}
+            {c.telegram && <a href={c.telegram} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:text-cream"><PixelIcon name="send" size={10} glow={false} />Telegram ↗</a>}
             {c.links.trade && <a href={c.links.trade} target="_blank" rel="noreferrer" className="hover:text-cream">trade ↗</a>}
             {c.links.chart && <a href={c.links.chart} target="_blank" rel="noreferrer" className="hover:text-cream">chart ↗</a>}
             {live && <span className={`flex items-center gap-1.5 ${c.migrated ? "text-lime" : ""}`}>{c.quoteSymbol && <PairLogo pair={qp} symbol={c.quoteSymbol} size={14} />}{c.venue === "StonkFun" ? (c.migrated ? `graduated · Raydium · ${qp?.symbol ?? c.quoteSymbol ?? ""}` : `bonding curve · StonkFun${c.quoteSymbol ? ` · paired with ${qp?.symbol ?? c.quoteSymbol}` : ""}`) : c.migrated ? "graduated · DAMM v2" : "bonding curve · Meteora"}</span>}
