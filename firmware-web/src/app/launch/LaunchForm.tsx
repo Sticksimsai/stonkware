@@ -165,7 +165,7 @@ export default function LaunchForm() {
               })}
               <input className="input !w-auto min-w-[180px] flex-1 !py-1.5" placeholder="Search NVDAx, Tesla, SOL…" value={pq} onChange={(e) => setPq(e.target.value)} />
             </div>
-            <div className="pair-grid mt-3 grid max-h-[360px] grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
+            <div className="pair-grid mt-3 grid max-h-[380px] grid-cols-1 gap-2 overflow-y-auto pr-1 sm:grid-cols-2">
               {shownPairs.map((p, i) => {
                 const on = quote === p.mint;
                 return (
@@ -173,7 +173,7 @@ export default function LaunchForm() {
                     className={`pair-tile notch relative flex min-w-0 items-center gap-2.5 border-2 px-3 py-2.5 text-left ${on ? "on border-cyan bg-cyan/10" : "border-line bg-panel/60 hover:border-cream/40"}`}>
                     <PairLogo pair={p} size={30} />
                     <span className="min-w-0 flex-1">
-                      <span className={`block truncate font-mono text-[13px] font-semibold ${on ? "text-cyan" : "text-cream"}`}>{p.symbol}</span>
+                      <span className={`block whitespace-nowrap font-mono text-[13px] font-semibold ${on ? "text-cyan" : "text-cream"}`}>{p.symbol}</span>
                       <span className="block truncate text-[10px] text-mute">{p.name}</span>
                     </span>
                     {p.usdPrice != null && (

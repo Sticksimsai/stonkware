@@ -3,7 +3,7 @@ import { env, isLive } from "@/lib/env";
 import { handle, ok } from "@/lib/http";
 import { launchPairs, type Pair } from "@/lib/stonkfun";
 import { WSOL_MINT } from "@/lib/jupiter";
-import { pairGroup, tokenInfo } from "@/lib/tokeninfo";
+import { pairGroup, tidyName, tokenInfo } from "@/lib/tokeninfo";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -40,11 +40,11 @@ async function enrich(pairs: Pair[]) {
     return {
       ...p,
       symbol,
-      name: p.mint === WSOL_MINT ? "Solana" : t?.name ?? p.name,
+      name: p.mint === WSOL_MINT ? "Solana" : tidyName(t?.name ?? p.name),
       image: p.image ?? t?.icon ?? null,
       usdPrice: t?.usdPrice ?? null,
       change24h: t?.change24h ?? null,
-      group: pairGroup(p.category, p.mint),
+      group: pairGroup(p.category, p.mint, t?.tags),
     };
   });
 }
