@@ -22,7 +22,9 @@ export const GET = handle(async (_req: Request, { params }: { params: { slug: st
   if (!d) return fail(404, "not found");
   const c = d.company;
   const balanceLamports = c.status === "LIVE" ? await treasuryBalance(await getCompany(c.id)).catch(() => null) : null;
-  const hlBal = c.status === "LIVE" && c.hlAddress ? await hlBalance(c.hlAddress).catch(() => null) : null;
+  // the Hyperliquid side only shows once one of its features is switched on; launches are StonkFun-only otherwise
+  const hlOn = env.hlBridge || env.hlTrading || env.hlPayments;
+  const hlBal = hlOn && c.status === "LIVE" && c.hlAddress ? await hlBalance(c.hlAddress).catch(() => null) : null;
   return ok({
     company: {
       id: c.id, slug: c.slug, name: c.name, ticker: c.ticker, aim: c.aim, tagline: c.tagline, twitter: c.twitter,
@@ -32,7 +34,7 @@ export const GET = handle(async (_req: Request, { params }: { params: { slug: st
       lifetimeFees: c.lifetimeFees, lifetimeRevenue: c.lifetimeRevenue, lifetimeCompute: c.lifetimeCompute, lifetimeSpent: c.lifetimeSpent,
       tokensBurned: c.tokensBurned, sleepingUntil: c.sleepingUntil, lastRunAt: c.lastRunAt, createdAt: c.createdAt,
       balanceLamports,
-      hyperliquid: c.hlAddress
+      hyperliquid: hlOn && c.hlAddress
         ? { network: env.hlNetwork, address: c.hlAddress, agentApproved: !!c.hlAgentApprovedAt, balance: hlBal, explorer: hlExplorer(c.hlAddress) }
         : null,
       imageUrl: c.hasImage ? `${env.siteUrl}/api/image/${c.id}` : null,

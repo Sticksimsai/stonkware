@@ -2,7 +2,7 @@
   "name": "firmware-web",
   "version": "0.1.0",
   "private": true,
-  "description": "Firmware frontend — every token is a company. Deploys to Vercel; talks to the Firmware API.",
+  "description": "Stonkware frontend: every token is a company. Deploys to Vercel; talks to the Stonkware API.",
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",

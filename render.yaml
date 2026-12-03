@@ -1,0 +1,53 @@
+# Stonkware on Render: the API (with the agent scheduler and a disk for the database) and the website.
+# Wire-up after the first deploy (each service's public URL isn't known until it exists):
+#   stonkware-api  APP_URL              = the website's URL (e.g. https://stonkware.com or https://stonkware-web.onrender.com)
+#   stonkware-web  NEXT_PUBLIC_API_URL  = the API's URL, then redeploy the website (it's baked in at build time)
+# Secrets you add yourself on the API's Environment page: OPENROUTER_API_KEY, PLATFORM_FEE_WALLET, SOLANA_RPC_URL,
+# PUBLIC_SOLANA_RPC_URL, BROWSERBASE_API_KEY, BROWSERBASE_PROJECT_ID (see firmware/.env.example).
+services:
+  - type: web
+    name: stonkware-api
+    runtime: node
+    plan: starter
+    region: frankfurt
+    rootDir: firmware
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run -s premigrate && npm run db:push && npm start
+    healthCheckPath: /api/health
+    autoDeploy: true
+    disk:
+      name: stonkware-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: FIRMWARE_MODE
+        value: mock
+      - key: DATABASE_URL
+        value: file:/var/data/stonkware.db
+      - key: VAULT_KEY
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: LAUNCH_VENUE
+        value: stonkfun
+      - key: CREATOR_FEE_SHARE_BPS
+        value: "2000"
+      - key: RUN_SCHEDULER
+        value: "1"
+      - key: ALLOWED_ORIGINS
+        value: https://stonkware.com,https://www.stonkware.com,*.onrender.com
+  - type: web
+    name: stonkware-web
+    runtime: node
+    plan: starter
+    region: frankfurt
+    rootDir: firmware-web
+    buildCommand: npm ci && npm run build
+    startCommand: npx next start -p $PORT
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: NODE_VERSION
+        value: "22"

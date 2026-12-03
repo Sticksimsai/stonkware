@@ -1,6 +1,6 @@
 import type { Config } from "tailwindcss";
 
-// Firmware brand: warm CRT cream glowing on near-black, with cyan / lime / red pixel accents.
+// Stonkware brand: warm CRT cream glowing on near-black, with cyan / lime / red pixel accents.
 export default {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {

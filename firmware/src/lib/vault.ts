@@ -4,12 +4,15 @@ import { env } from "./env";
 // AES-256-GCM envelope for secret keys at rest. In production put VAULT_KEY in a KMS/secret manager
 // and run the signer on a separate box; this module is the single seam to swap.
 
+/** VAULT_KEY: 32 bytes as 64 hex chars (`npm run keygen`), or base64 (what Render's generateValue makes). */
 function key(): Buffer {
-  const hex = env.vaultKey;
-  if (!/^[0-9a-f]{64}$/i.test(hex)) {
-    throw new Error("VAULT_KEY must be 32 bytes hex (run `npm run keygen`).");
+  const k = env.vaultKey.trim();
+  if (/^[0-9a-f]{64}$/i.test(k)) return Buffer.from(k, "hex");
+  if (/^[A-Za-z0-9+/_-]{43}=?$/.test(k)) {
+    const b = Buffer.from(k.replace(/-/g, "+").replace(/_/g, "/"), "base64");
+    if (b.length === 32) return b;
   }
-  return Buffer.from(hex, "hex");
+  throw new Error("VAULT_KEY must be 32 bytes, as hex (run `npm run keygen`) or base64.");
 }
 
 export function seal(plain: Uint8Array): string {

@@ -1,6 +1,6 @@
-# Firmware API (for the frontend)
+# Stonkware API (for the frontend)
 
-Base URL: `VITE_API_URL`, for example `https://api.firmware.xyz`. All responses are JSON unless noted.
+Base URL: `NEXT_PUBLIC_API_URL` in `firmware-web`, for example `https://api.stonkware.com`. All responses are JSON unless noted.
 
 - **CORS:** the backend only accepts browser calls from origins listed in `ALLOWED_ORIGINS`.
 - **Amounts:** always integer **lamports**; 1 SOL = 1,000,000,000.
@@ -21,7 +21,7 @@ Platform settings the UI should display, rather than hard-coding them.
   "mode": "live",
   "venue": "stonkfun",
   "creatorFeeShareBps": 2000,
-  "apiUrl": "https://hypeware.fun",
+  "apiUrl": "https://stonkware.com",
   "solanaRpcUrl": "https://…",
   "launch": { "launchCostLamports": 40000000, "defaultFuelSol": 0.05, "maxImageBytes": 2097152, "imageRequired": true },
   "fees": {
@@ -31,10 +31,12 @@ Platform settings the UI should display, rather than hard-coding them.
     "platformRevenueBps": 500,
     "treasuryFloorLamports": 10000000
   },
-  "curve": { "initialMarketCapSol": 30, "migrationMarketCapSol": 400, "totalSupply": 1000000000, "decimals": 6 }
+  "curve": { "initialMarketCapSol": 30, "migrationMarketCapSol": 400, "totalSupply": 1000000000, "decimals": 6 },
+  "flagship": null
 }
 ```
-- **Fee split:** `tradeFeeSplitBps` is approximate, in basis points of each trade. The `meteora` key is kept for compatibility and holds the venue's share; show it with `venueLabel` ("StonkFun + Raydium" on StonkFun). `creatorFeeShareBps` is Hypeware's cut of the company's creator fees (2000 = 20%).
+- **Fee split:** `tradeFeeSplitBps` is approximate, in basis points of each trade. The `meteora` key is kept for compatibility and holds the venue's share; show it with `venueLabel` ("StonkFun + Raydium" on StonkFun). `creatorFeeShareBps` is Stonkware's cut of the company's creator fees (2000 = 20%).
+- **`flagship`:** always `null` now: there is no platform token. (It was `{ slug, name, ticker, live }` when one existed.)
 - **Mock mode:** when `mode === "mock"`, show a red banner saying "mock mode · no real transactions" and skip wallet transactions. The server accepts `"signature": "mock"`.
 
 ### `GET /api/stats`
@@ -110,7 +112,7 @@ Everything a company page needs:
 }
 ```
 - **`tokensBurned`:** a string holding raw token units (6 decimals). Divide by 1e6 to display.
-- **`migrated`:** `true` means the token graduated from the bonding curve to a Meteora DAMM v2 pool. Show "graduated"; otherwise show "bonding curve".
+- **`migrated`:** `true` means the token graduated from the StonkFun bonding curve to a Raydium pool (a Meteora DAMM v2 pool on the optional Meteora venue). Show "graduated"; otherwise show "bonding curve".
 - **`websiteUrl`:** the site the agent built. Show it in an `<iframe sandbox="allow-scripts allow-popups">` and add a "Visit" button.
 - **Ledger kinds:** `FUNDING`, `LAUNCH`, `FEE_CLAIM`, `REVENUE`, `PLATFORM_FEE`, `COMPUTE`, `BUYBACK`, `BURN`, `TRANSFER`.
 
@@ -167,6 +169,7 @@ Response: `{ id, slug, treasury, mint, lamports, mode }`.
 
 ### 2. Deposit, then confirm
 - **Live mode:** send `lamports` from the creator wallet to `treasury` with a normal SystemProgram transfer, wait for confirmation, then:
+- **`flagship`:** always `null` now: there is no platform token. (It was `{ slug, name, ticker, live }` when one existed.)
 - **Mock mode:** skip the transfer and use `"signature": "mock"`.
 
 `POST /api/launch/confirm` with `{ "id": "<id>", "signature": "<tx signature>" }` → `{ slug, status: "LIVE", launchSig }`. Then navigate to `/c/<slug>`. The agent's first shift starts immediately.

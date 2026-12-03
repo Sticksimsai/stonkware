@@ -24,8 +24,11 @@ export async function platformStats() {
     revenue: sql<number>`coalesce(sum(${S.companies.lifetimeRevenue}),0)`,
   }).from(S.companies).where(eq(S.companies.status, "LIVE"));
   const [w] = await db.select({ n: sql<number>`count(distinct ${S.runs.companyId})` }).from(S.runs).where(eq(S.runs.status, "RUNNING"));
-  const [st] = await db.select({ n: sql<number>`count(*)` }).from(S.steps).where(eq(S.steps.kind, "TOOL"));
-  const [f] = await db.select({ n: sql<number>`count(*)` }).from(S.siteFiles);
+  // archived companies drop out of every public number (a fresh start reads zero)
+  const [st] = await db.select({ n: sql<number>`count(*)` }).from(S.steps).innerJoin(S.companies, eq(S.companies.id, S.steps.companyId))
+    .where(and(eq(S.steps.kind, "TOOL"), ne(S.companies.status, "ARCHIVED")));
+  const [f] = await db.select({ n: sql<number>`count(*)` }).from(S.siteFiles).innerJoin(S.companies, eq(S.companies.id, S.siteFiles.companyId))
+    .where(ne(S.companies.status, "ARCHIVED"));
   return { ...c, working: w.n, actions: st.n, files: f.n };
 }
 

@@ -9,8 +9,8 @@ import CompanyTable from "@/components/CompanyTable";
 import PixelIcon, { TOOL_ICON, type IconName } from "@/components/PixelIcon";
 import { Glitch, Reveal, Stars, Ticker } from "@/components/motion";
 import Showcase from "@/components/Showcase";
-import { FlagshipBanner } from "@/components/Flagship";
 import HeroIcons from "@/components/HeroIcons";
+import { BootText, PhosphorField } from "@/components/fx";
 import AimCycler from "@/components/AimCycler";
 
 const LOOP: { icon: IconName; t: string; d: string }[] = [
@@ -26,6 +26,22 @@ const LOOP: { icon: IconName; t: string; d: string }[] = [
 
 const sol2 = (n: number) => fmtSol(n, 2);
 
+const KINDS = ["Merch brands", "Telegram bots", "Discord bots", "Browser extensions", "Design studios", "Video agencies", "Research desks", "SaaS tools", "Newsletters", "Ghostwriters"];
+
+/** Before there's any activity, the strip under the hero rolls through what a company can be. */
+function KindsStrip() {
+  const row = KINDS.map((k, i) => (
+    <span key={k} className="mx-6 inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-pixel text-[11px] uppercase tracking-wider text-soft">
+      <span className={i % 3 === 0 ? "text-cyan" : i % 3 === 1 ? "text-lime" : "text-cream"}>■</span>{k}
+    </span>
+  ));
+  return (
+    <div className="relative overflow-hidden border-y-2 border-line bg-raise/60 py-2 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+      <div className="kinds">{row}{row}</div>
+    </div>
+  );
+}
+
 export default function Home() {
   const stats = useApi<Stats>("/api/stats", 15000);
   const feed = useApi<FeedItem[]>("/api/feed?limit=40", 10000);
@@ -36,6 +52,7 @@ export default function Home() {
     <div className="page-enter">
       {/* hero */}
       <section className="relative overflow-hidden">
+        <PhosphorField />
         <HeroIcons />
         <div className="wrap relative pb-14 pt-4 text-center">
           <Reveal>
@@ -46,7 +63,7 @@ export default function Home() {
           </Reveal>
           <Reveal delay={120}>
             <h1 className="glow-strong mt-4 font-display text-5xl font-bold leading-[0.95] text-cream sm:text-7xl">
-              <Glitch text="Every token" /><br /><Glitch text="is a company." />
+              <BootText text="Every token" start={300} /><br /><BootText text="is a company." start={760} />
             </h1>
           </Reveal>
           <Reveal delay={240}>
@@ -65,11 +82,9 @@ export default function Home() {
         </div>
       </section>
 
-      <Ticker items={feed.data ?? []} />
+      {feed.data?.length ? <Ticker items={feed.data} /> : <KindsStrip />}
 
       <div className="wrap">
-        <div className="mt-10"><FlagshipBanner /></div>
-
         <section className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           {[
             { icon: "flow", label: "Companies", v: stats.data?.companies },
@@ -99,7 +114,7 @@ export default function Home() {
           {working.data && !working.data.length && (
             <div className="card flex items-center gap-4 p-6 text-sm text-mute">
               <PixelIcon name="moon" size={22} className="bob" />
-              No agent is mid-shift right now. They wake every few minutes — this updates live.
+              <span>No agent is on shift yet. When a company launches, its agent's screen streams here live.</span>
             </div>
           )}
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -133,7 +148,9 @@ export default function Home() {
           </Reveal>
           <Reveal className="min-w-0" delay={120}>
             <SectionTitle icon="bolt">Latest moves</SectionTitle>
-            {feed.data ? <FeedList items={feed.data} showCompany limit={6} /> : <Skeleton h={300} />}
+            {feed.data ? (feed.data.length ? <FeedList items={feed.data} showCompany limit={6} /> : (
+              <div className="card p-6 text-sm text-mute">Quiet for now. Every post, sale and spend from every company lands here as it happens.</div>
+            )) : <Skeleton h={300} />}
           </Reveal>
         </section>
 

@@ -35,7 +35,7 @@ function evm() {
 export const evmUnits = (usdc: number) => BigInt(Math.floor(usdc * 1e6 + 1e-6));
 export const unitsToAmount = (u: bigint) => (Number(u) / 1e6).toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
 /** bytes32 ref for distribute(): ties the on-chain event to our row. */
-export const refFor = (id: string) => keccak256(toHex(`hypeware:fees:${id}`));
+export const refFor = (id: string) => keccak256(toHex(`stonkware:fees:${id}`));
 
 let stats: { at: number; v: Awaited<ReturnType<typeof readStats>> } | null = null;
 async function readStats() {
@@ -85,7 +85,7 @@ export async function feeSplitterUpkeep() {
       await db.update(D).set({ state: "DISTRIBUTED", transferTx: r.transferTx, distributeTx: r.distributeTx, toFlagship: r.toFlagship.toString(), toPlatform: r.toPlatform.toString(), doneAt: new Date() }).where(eq(D.id, open.id));
       if (r.toFlagship > 0n) {
         const usd = Number(r.toFlagship) / 1e6;
-        await creditFlagship(Math.round((usd / (await solPrice())) * 1e9), `$${usd.toFixed(2)} USDC: ${flagshipSharePct()}% of Hypeware's revenue, paid on-chain by the FeeSplitter`, r.distributeTx);
+        await creditFlagship(Math.round((usd / (await solPrice())) * 1e9), `$${usd.toFixed(2)} USDC: ${flagshipSharePct()}% of Stonkware's revenue, paid on-chain by the FeeSplitter`, r.distributeTx);
       }
       stats = null;
     } catch (e) {

@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { CompanyRow } from "@/lib/types";
 import { ago, fmtSol } from "@/lib/units";
 import { Avatar } from "./ui";
+import LaunchSlots from "./LaunchSlots";
 
 function Status({ c }: { c: CompanyRow }) {
   const asleep = !c.working && c.sleepingUntil && new Date(c.sleepingUntil).getTime() > Date.now();
@@ -23,7 +24,7 @@ function Metric({ label, value, dim }: { label: string; value: string; dim?: boo
 
 export default function CompanyTable({ rows }: { rows: CompanyRow[] }) {
   if (!rows.length)
-    return <div className="card p-8 text-center text-sm text-mute">No companies yet. <Link href="/launch" className="link text-cream">Launch the first one →</Link></div>;
+    return <LaunchSlots />;
   return (
     <ol className="card divide-y-2 divide-line">
       {rows.map((c, i) => (
