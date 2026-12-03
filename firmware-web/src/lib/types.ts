@@ -68,7 +68,7 @@ export type Market = {
   volume24hUsd: number | null; change24h: number | null; pairAddress: string; dex: string; url: string; buys24h: number | null; sells24h: number | null;
 };
 export type Flagship = {
-  id: string; hasImage: boolean; slug: string; name: string; ticker: string; tagline: string; venue: string | null;
+  id: string; hasImage: boolean; slug: string; name: string; ticker: string; tagline: string; venue: string | null; quoteSymbol?: string | null; quoteMint?: string | null;
   status: "prelaunch" | "live"; mint: string | null; treasury: string; balanceLamports: number | null; market: Market | null;
   links: { buy: string; chart: string; chartEmbed: string | null; solscan: string } | null;
   funding: { sharePct: number; lifetimeLamports: number };

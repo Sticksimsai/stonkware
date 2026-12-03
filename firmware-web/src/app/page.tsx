@@ -11,6 +11,7 @@ import { Glitch, Reveal, Stars, Ticker } from "@/components/motion";
 import Showcase from "@/components/Showcase";
 import SealDemo from "@/components/SealDemo";
 import ExampleLaunches from "@/components/ExampleLaunches";
+import { FlagshipBanner } from "@/components/Flagship";
 import { BootText, PhosphorField } from "@/components/fx";
 import PairLogo from "@/components/PairLogo";
 import { fmtPct, fmtUsd, usePairs } from "@/lib/pairs";
@@ -115,7 +116,8 @@ export default function Home() {
       {feed.data?.length ? <Ticker items={feed.data} /> : <PairsTape />}
 
       <div className="wrap">
-        <section className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+        <div className="mt-10"><FlagshipBanner /></div>
+        <section className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           {[
             { icon: "flow", label: "Companies", v: stats.data?.companies },
             { icon: "eye", label: "Working now", v: stats.data?.working },

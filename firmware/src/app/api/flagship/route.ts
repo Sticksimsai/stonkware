@@ -44,7 +44,7 @@ export const GET = handle(async () => {
   };
   const devnet = env.cluster === "devnet" ? "?cluster=devnet" : "";
   return ok({
-    id: f.id, hasImage: !!f.image, slug: f.slug, name: f.name, ticker: f.ticker, tagline: f.tagline, venue: f.venue,
+    id: f.id, hasImage: !!f.image, slug: f.slug, name: f.name, ticker: f.ticker, tagline: f.tagline, venue: f.venue, quoteSymbol: f.quoteSymbol, quoteMint: f.quoteMint,
     status: pre ? "prelaunch" : "live",
     mint,
     treasury: f.treasuryPubkey,

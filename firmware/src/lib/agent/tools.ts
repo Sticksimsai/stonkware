@@ -103,8 +103,8 @@ export function toolsFor(mediaOn: boolean, c?: Pick<Company, "flagship" | "hlAge
   const devOn = !!c?.flagship && dev.selfdevEnabled();
   const tradeOn = !!c && tradingEnabled(c);
   const lim = riskLimits();
-  // the flagship has no separate company website: its product is Quantware itself, changed through code PRs
-  const siteOn = !c?.flagship;
+  // the flagship's product is Quantware itself when self-development is on; otherwise it gets a website like everyone
+  const siteOn = !c?.flagship || !devOn;
   return TOOLS.filter((t) => (mediaOn || !MEDIA_TOOLS.has(t.name)) && (merchEnabled() || !MERCH_TOOLS.has(t.name)) && (devOn || !DEV_TOOLS.has(t.name)) && (siteOn || !SITE_TOOLS.has(t.name)) && (tradeOn || !TRADE_TOOLS.has(t.name))).map((t) => ({
     ...t,
     description: t.description.replace("IMAGE_USD", estimateUsd("image").toFixed(3)).replace("VIDEO_USD", (estimateUsd("video", 1)).toFixed(3))

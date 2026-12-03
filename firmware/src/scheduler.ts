@@ -10,6 +10,7 @@ import { hlBridgeUpkeep } from "./lib/hl/bridge";
 import { feeSplitterUpkeep } from "./lib/hl/fee-splitter";
 import { trackFlagshipFees } from "./lib/flagship";
 import { logReadiness } from "./lib/readiness";
+import { ensureFlagshipFromEnv } from "./lib/flagship-boot";
 
 if (process.env.RUN_SCHEDULER !== "0" && process.env.NEXT_PHASE !== "phase-production-build") {
   const every = Number(process.env.WORKER_INTERVAL_SEC || 30) * 1000;
@@ -21,6 +22,8 @@ if (process.env.RUN_SCHEDULER !== "0" && process.env.NEXT_PHASE !== "phase-produ
   setTimeout(() => { try { rootOf(0); } catch (e) { console.error("[pq] tree:", (e as Error).message); } }, 15_000);
   // go-live checklist in the service log (no secrets)
   setTimeout(() => { logReadiness().catch((e) => console.error("[ready]", (e as Error).message)); }, 20_000);
+  // the platform token, set up from FLAGSHIP_* env vars (no shell needed)
+  setTimeout(() => { ensureFlagshipFromEnv().catch((e) => console.error("[flagship]", (e as Error).message)); }, 8_000);
   setTimeout(beat, 5000);
   setInterval(beat, every);
   console.log(`[scheduler] running every ${every / 1000}s`);

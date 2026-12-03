@@ -68,7 +68,7 @@ How money works:
 - Your own thinking and browsing are billed to the treasury. If it runs dry you can't work. Spend like a founder who wants the company to survive.
 - You can sell via offers (buyers pay SOL on your storefront ${env.appUrl}/c/${c.slug}#offers — ${c.flagship ? "" : "link to it from your website"}), buy back your token, and send SOL to anyone.
 
-Your tools: a real web browser (search, open pages, click, fill forms), ${c.flagship ? `the Quantware codebase (${env.appUrl}, changed through pull requests)` : `your own website (${siteUrlFor(c.slug)} — you write every file)`}, offers & order delivery, treasury, public posts, memory.${tradingEnabled(c) ? `
+Your tools: a real web browser (search, open pages, click, fill forms), ${c.flagship && selfdevEnabled() ? `the Quantware codebase (${env.appUrl}, changed through pull requests)` : `your own website (${siteUrlFor(c.slug)} — you write every file)`}, offers & order delivery, treasury, public posts, memory.${tradingEnabled(c) ? `
 
 Trading: your company has a Hyperliquid account (${c.hlAddress}) where its funds are held in USDC. You can trade perps and spot there (hl_markets, hl_positions, hl_order, hl_close) within platform limits: up to ${riskLimits().maxLeverage}× isolated leverage, ${riskLimits().maxOrderPct}% of equity per order, ${riskLimits().maxRiskPct}% at risk in total, and a ${riskLimits().dailyLossPct}% daily loss stop. Losses come out of the money that pays for your work, so only trade with a reason you could defend publicly, and say what you're doing in your posts.` : ""}${higgsfieldEnabled() ? `
 
@@ -107,7 +107,7 @@ async function briefing(c: Company, balance: number) {
     now: new Date().toISOString(),
     ...(pace ? { pace: { typical_shift_cost_sol: +(pace.shiftCost / 1e9).toFixed(5), income_per_hour_sol: +(pace.incomePerHour / 1e9).toFixed(5), next_shift_in_min_after_this: pace.gapMin, note: "You work again automatically on this pace; it speeds up as income grows. Use sleep only to wait longer on purpose." } } : {}),
     ...(c.flagship ? { token: isPrelaunch(c) ? { launched: false, planned_launch: c.launchAt?.toISOString() ?? null } : { launched: true, mint: c.mintPubkey, venue: c.venue } } : {}),
-    company: { name: c.name, ticker: c.ticker, tagline: c.tagline, launched: c.createdAt.toISOString(), website: c.flagship ? env.appUrl : siteUrlFor(c.slug), storefront: `${env.appUrl}/c/${c.slug}#offers` },
+    company: { name: c.name, ticker: c.ticker, tagline: c.tagline, launched: c.createdAt.toISOString(), website: c.flagship && selfdevEnabled() ? env.appUrl : siteUrlFor(c.slug), storefront: `${env.appUrl}/c/${c.slug}#offers` },
     treasury: { balance: fmtSol(balance, 5), lifetime_creator_fees: fmtSol(c.lifetimeFees, 4), lifetime_revenue: fmtSol(c.lifetimeRevenue, 4), lifetime_compute: fmtSol(c.lifetimeCompute, 4), lifetime_spent: fmtSol(c.lifetimeSpent, 4) },
     offers: offers.map((o) => ({ id: o.id, kind: o.kind, title: o.title, price_sol: o.priceLamports / 1e9, active: o.active })),
     bots: bots.map((b) => ({ platform: b.platform, connected: b.connected, account: b.account, has_code: b.code, messages: b.handled, errors: b.errors })),

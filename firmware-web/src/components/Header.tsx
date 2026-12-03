@@ -7,6 +7,7 @@ import { X_HANDLE, X_URL } from "@/lib/social";
 import { useConfig } from "@/lib/config";
 import { useApi } from "@/lib/hooks";
 import { useScroll } from "./fx";
+import FlagshipChip from "./FlagshipChip";
 import type { Stats } from "@/lib/types";
 
 const NAV = [
@@ -60,6 +61,7 @@ export default function Header() {
           ))}
         </nav>
         <div className="ml-auto flex shrink-0 items-center gap-3 lg:gap-4">
+          {cfg?.flagship && <FlagshipChip ticker={cfg.flagship.ticker} live={cfg.flagship.live} active={path === "/token"} />}
           <Pulse />
           <a href={X_URL} target="_blank" rel="noreferrer" aria-label={`Quantware on X (${X_HANDLE})`} title={X_HANDLE} className="hidden h-9 w-9 items-center justify-center border-2 border-line text-mute transition-colors hover:border-cream hover:text-cream sm:flex md:hidden lg:flex">
             <XIcon size={14} />

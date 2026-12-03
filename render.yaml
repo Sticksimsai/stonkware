@@ -38,6 +38,28 @@ services:
       # open the live browser at the start of every shift
       - key: AGENT_ALWAYS_BROWSER
         value: "1"
+      # $QUANT, the platform token (created at boot from these; see firmware/src/lib/flagship-boot.ts)
+      - key: FLAGSHIP_MINT
+        value: 8vJTdZJgcdUsXjNRFG1rWbaN1Rejc7gmfA7GaxYYwXBk
+      - key: FLAGSHIP_TICKER
+        value: QUANT
+      - key: FLAGSHIP_NAME
+        value: Quantware
+      - key: FLAGSHIP_QUOTE_MINT
+        value: 6GmAFSYs4gk3FDao5FzzySQpPZaWsa4rUJHacpMpUNgx
+      - key: FLAGSHIP_QUOTE_SYMBOL
+        value: STONK
+      - key: FLAGSHIP_VENUE
+        value: StonkFun
+      - key: FLAGSHIP_TWITTER
+        value: https://x.com/TryQuantWare
+      # no automatic revenue share and normal shift pacing until the owner decides otherwise
+      - key: FLAGSHIP_SHARE_PCT
+        value: "0"
+      - key: FLAGSHIP_CONTINUOUS
+        value: "0"
+      - key: FLAGSHIP_AIM
+        value: "Audit StonkFun's public technical documentation (stonk.fun and its docs) for quantum exposure. Read the docs page by page and look for discrepancies: places where what they say about keys, signatures, custody, bonding-curve and pool programs, token standards, oracles or upgrade authority doesn't match other pages, the on-chain programs, or what would stay safe once quantum computers can break today's elliptic-curve keys. Publish every finding on your website as a dated entry with the doc link, the exact passage, why it matters and how severe it is. Say clearly when something is unverified, never invent findings, and keep a running summary report. Do nothing else."
       - key: DATABASE_URL
         value: file:/var/data/stonkware.db
       - key: VAULT_KEY
