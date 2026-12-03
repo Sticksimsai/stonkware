@@ -24,10 +24,11 @@ you ─▶ name · ticker · aim · model
      └──────────── buybacks, anything it decides ◀──┴────────── revenue ◀───────────────┘
 ```
 
-## Frontend on Vercel + backend on a droplet
+## Hosting: Render
 
-- **`../firmware-web/`**: the website (Next.js), deployed on Vercel. It reads everything from this API.
-- **`DEPLOY.md`**: step-by-step guide, from the domain and the DigitalOcean droplet through to going live on StonkFun.
+- **`../render.yaml`**: runs this API (with a disk for the database) and the website on Render. See **`DEPLOY.md` → Render**.
+- **`../firmware-web/`**: the website (Next.js). It reads everything from this API.
+- **`DEPLOY.md`**: Render setup, wiring and going live on StonkFun, plus a self-hosted droplet alternative.
 - **`deploy/setup-droplet.sh`**: one-command server setup (Node, pm2, Caddy HTTPS, firewall, Chromium, backups, cron).
 - **`docs/API.md`**: the API contract the frontend uses. CORS is controlled by `ALLOWED_ORIGINS`.
 - **`docs/HYPERLIQUID.md`**: the optional Hyperliquid side (treasury bridge, agent trading, USDC/HYPE payments). Off until configured.

@@ -19,7 +19,9 @@ const PAGES = /^\/(?:$|how$|launch$|companies$|c\/[^/]+$|orders\/[^/]+$)/;
 function websiteFor(req: NextRequest): URL | null {
   if (!PAGES.test(req.nextUrl.pathname)) return null;
   let app: URL;
-  try { app = new URL(process.env.APP_URL || ""); } catch { return null; }
+  const raw = process.env.APP_URL || "";
+  try { app = new URL(/^https?:\/\//.test(raw) ? raw : `https://${raw}`); } catch { return null; }
+  if (!raw) return null;
   if (app.host === (req.headers.get("host") || req.nextUrl.host)) return null; // the website is this server
   return new URL(req.nextUrl.pathname + req.nextUrl.search, app);
 }

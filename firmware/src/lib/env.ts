@@ -2,6 +2,8 @@ function str(name: string, fallback = ""): string {
   const v = process.env[name];
   return v === undefined || v === "" ? fallback : v;
 }
+/** A URL setting; a bare host ("x.onrender.com") gets https:// so hosts can be wired straight from Render. */
+const url = (v: string) => (v && !/^https?:\/\//.test(v) ? `https://${v}` : v).replace(/\/+$/, "");
 const num = (name: string, fallback: number) => {
   const v = Number(process.env[name]);
   return Number.isFinite(v) && process.env[name] !== "" && process.env[name] !== undefined ? v : fallback;
@@ -18,9 +20,10 @@ export const env = {
   claimEveryMin: num("CLAIM_EVERY_MIN", 120),
   vaultKey: str("VAULT_KEY"),
   platformFeeWallet: str("PLATFORM_FEE_WALLET"),
-  siteUrl: str("NEXT_PUBLIC_SITE_URL", "http://localhost:3000"),
+  /** This API's own public URL. On Render it defaults to the service's URL. */
+  siteUrl: url(str("NEXT_PUBLIC_SITE_URL", str("RENDER_EXTERNAL_URL", "http://localhost:3000"))),
   /** Public website (frontend) URL — where storefronts and company pages live, e.g. https://stonkware.com. */
-  appUrl: str("APP_URL", str("NEXT_PUBLIC_SITE_URL", "http://localhost:3000")),
+  appUrl: url(str("APP_URL", str("NEXT_PUBLIC_SITE_URL", str("RENDER_EXTERNAL_URL", "http://localhost:3000")))),
   pinataJwt: str("PINATA_JWT"),
   /** Stonkware's Meteora DBC config key (created once with `npm run meteora:config`). Only for LAUNCH_VENUE=meteora. */
   dbcConfig: str("DBC_CONFIG"),

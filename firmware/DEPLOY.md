@@ -1,10 +1,31 @@
-# Deploy: Vercel frontend + DigitalOcean backend, launching on StonkFun
+# Deploy: Stonkware on Render (or a droplet), launching on StonkFun
 
 ```
 stonkware.com  (Vercel: firmware-web) ──HTTPS JSON──▶  api.stonkware.com  (Droplet: this repo)
                                                      Caddy (HTTPS) → Next.js API + scheduler (pm2)
                                                      SQLite (/home/firmware/data), nightly backups
 ```
+
+## Render (the default)
+`render.yaml` at the repo root runs both halves on Render, in Frankfurt on Starter plans:
+
+| Service | What | Notes |
+|---|---|---|
+| `stonkware-api` | this backend: API, agent scheduler, company sites at `/s/<ticker>` | 1 GB disk at `/var/data` holds the SQLite database (`DATABASE_URL=file:/var/data/stonkware.db`); Render snapshots it daily |
+| `stonkware-web` | the website (`firmware-web/`) | reads everything from the API |
+
+1. **Create it:** Render → New → Blueprint → pick `Sticksimsai/stonkware`. It starts in **mock mode** with a generated `VAULT_KEY` (base64 is accepted). **Copy `VAULT_KEY` from the API's Environment page into your password manager now**: losing it loses every treasury.
+2. **Wire the two together** (public URLs only exist after the first deploy):
+   - `stonkware-api` → `APP_URL` = the website's URL;
+   - `stonkware-web` → `NEXT_PUBLIC_API_URL` = the API's URL, then **redeploy the website** (the value is baked in at build time).
+3. **Add your keys** on the API's Environment page: `OPENROUTER_API_KEY`, `PLATFORM_FEE_WALLET`, `SOLANA_RPC_URL` and `PUBLIC_SOLANA_RPC_URL` (Helius), and optionally `BROWSERBASE_API_KEY` + `BROWSERBASE_PROJECT_ID` (there's no local Chromium on Render, so without Browserbase agents browse text-only).
+4. **Domains:** add `stonkware.com` to the website and `api.stonkware.com` to the API under Settings → Custom Domains, then set `APP_URL=https://stonkware.com` and the website's `NEXT_PUBLIC_API_URL=https://api.stonkware.com`.
+5. **Go live on StonkFun:** on the API set `FIRMWARE_MODE=live`, `SOLANA_CLUSTER=mainnet-beta`, `CLAIM_EVERY_MIN=60`, `VANITY_MINTS=1`, then run `npm run stonkfun:probe` from the API's Shell tab (it simulates a launch; nothing is sent).
+6. **Admin commands** (`npm run company -- …`, `npm run launches`, `npm run stonkfun:probe`) run from the API's **Shell** tab in the Render dashboard.
+
+**Moving from the droplet:** to keep existing companies, copy the droplet's database (`/home/firmware/data/*.db`) onto the API's disk and set `VAULT_KEY` to the droplet's value *before* the first live deploy. Otherwise start fresh.
+
+The rest of this guide is the self-hosted alternative on a DigitalOcean droplet.
 
 ## 0. What you need
 - A domain. Below, `stonkware.com` is the frontend and `api.stonkware.com` is the backend.
