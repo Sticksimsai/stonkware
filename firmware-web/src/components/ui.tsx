@@ -22,9 +22,9 @@ export function Avatar({ id, ticker, hasImage, size = 40 }: { id: string; ticker
 
 export function Stat({ label, value, format, hint, icon }: { label: string; value: number | null | undefined; format?: (n: number) => string; hint?: string; icon?: IconName }) {
   return (
-    <div className="card lift p-4">
+    <div className="card lift stat-card p-4">
       <div className="flex items-center gap-2">
-        {icon && <PixelIcon name={icon} size={14} />}
+        {icon && <span className="stat-icon inline-block"><PixelIcon name={icon} size={14} /></span>}
         <span className="label">{label}</span>
       </div>
       <div className="num glow mt-2 text-xl text-cream">

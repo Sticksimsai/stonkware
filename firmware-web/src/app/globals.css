@@ -427,3 +427,65 @@ html { scroll-behavior: smooth; }
 .tape-hit { color: #e8f1ff; background: rgba(56,217,255,.18); outline: 1px dashed rgba(56,217,255,.6); padding: 0 2px; animation: tape-pulse 1.6s steps(4) infinite; }
 @keyframes tape-pulse { 50% { background: rgba(56,217,255,.32); } }
 @media (prefers-reduced-motion: reduce) { .spark-draw { stroke-dashoffset: 0; animation: none; } .tape-hit { animation: none; } }
+
+/* ════════════════════════ cards & launch, round 2 ════════════════════════ */
+
+/* lift cards: a light band scans down once on hover */
+.lift { position: relative; }
+.lift::after { content: ""; position: absolute; left: 0; right: 0; top: -40%; height: 40%; pointer-events: none; opacity: 0;
+  background: linear-gradient(to bottom, transparent, rgba(56,217,255,.10), transparent); }
+.lift:hover::after { animation: card-scan .7s steps(8) forwards; }
+@keyframes card-scan { 0% { top: -40%; opacity: 1; } 100% { top: 100%; opacity: 1; } }
+
+/* stat cards: an accent bar fills in, the icon pops */
+.stat-card { overflow: hidden; }
+.stat-card::before { content: ""; position: absolute; left: 0; top: 0; height: 2px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); opacity: 1;
+  background: linear-gradient(90deg, #38d9ff, #4d7cff 60%, transparent); z-index: 1; }
+.reveal.in .stat-card::before { animation: line-in .9s steps(9) .2s forwards; }
+.reveal.in .stat-icon { animation: icon-pop .5s steps(4) .15s both; }
+@keyframes icon-pop { 0% { transform: scale(.2) rotate(-20deg); opacity: 0; } 60% { transform: scale(1.35); opacity: 1; } 100% { transform: none; } }
+
+/* "what one token does": a highlight passes from card to card, like a loop running */
+.seq { animation: seq-glow 4.8s steps(2) infinite; }
+@keyframes seq-glow {
+  0%, 12.4% { border-color: rgba(56,217,255,.7); box-shadow: 0 0 22px rgba(56,217,255,.18), inset 0 0 14px rgba(56,217,255,.06); }
+  12.5%, 100% { }
+}
+
+/* company rows: an accent bar slides in on hover */
+.card-list > li > a { position: relative; }
+.card-list > li > a::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: #38d9ff; transform: scaleY(0); transition: transform .2s steps(4); box-shadow: 0 0 10px #38d9ff; }
+.card-list > li > a:hover::before { transform: scaleY(1); }
+.card-list > li > a:hover { padding-left: 1.25rem; }
+.card-list > li > a { transition: padding-left .2s steps(4), background-color .2s; }
+
+/* pair logos */
+.pair-logo { box-shadow: 0 0 0 1px rgba(232,241,255,.12); }
+
+/* launch page */
+.launch-step { animation: step-in .5s steps(6) both; }
+@keyframes step-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.launch-step:not(:last-child)::before { content: ""; position: absolute; left: 15px; top: 40px; bottom: -40px; width: 2px;
+  background: repeating-linear-gradient(to bottom, #1a2742 0 6px, transparent 6px 10px); }
+.step-dot { transition: background-color .2s, border-color .2s, color .2s; z-index: 1; }
+.step-dot.done { animation: dot-pop .45s steps(4); box-shadow: 0 0 14px rgba(62,230,168,.35); }
+@keyframes dot-pop { 0% { transform: scale(.6); } 60% { transform: scale(1.25); } 100% { transform: none; } }
+.pair-tile { animation: step-in .4s steps(5) both; transition: transform .15s steps(3), border-color .15s, background-color .15s; }
+.pair-tile:hover { transform: translateY(-2px); }
+.pair-tile.on { box-shadow: 0 0 18px rgba(56,217,255,.2); }
+.pair-tile.on .pair-logo { animation: dot-pop .45s steps(4); }
+.idea { animation: step-in .4s steps(5) both; transition: border-color .15s, color .15s, transform .15s steps(3); }
+.idea:hover { transform: translateX(3px); }
+.skeleton { background: linear-gradient(90deg, #0b1222 0%, #121c33 50%, #0b1222 100%); background-size: 200% 100%; animation: skel 1.2s steps(10) infinite; border: 2px solid #1a2742; }
+@keyframes skel { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+/* the live coin card: a slow sheen */
+.coin-card { position: relative; }
+.coin-card::after { content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(232,241,255,.06) 45%, transparent 55%); background-size: 300% 100%; animation: sheen 5s linear infinite; }
+@keyframes sheen { from { background-position: 150% 0; } to { background-position: -150% 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .lift::after, .seq, .launch-step, .pair-tile, .idea, .skeleton, .coin-card::after, .step-dot.done, .pair-tile.on .pair-logo { animation: none !important; }
+  .reveal.in .stat-card::before { animation: none; transform: none; }
+  .reveal.in .stat-icon { animation: none; }
+}

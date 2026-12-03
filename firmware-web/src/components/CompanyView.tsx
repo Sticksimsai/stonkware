@@ -10,6 +10,8 @@ import MediaGallery from "@/components/MediaGallery";
 import { BotsSection, ConnectPanel, PackagesSection } from "@/components/Abilities";
 import LiveView from "@/components/LiveView";
 import PixelIcon from "@/components/PixelIcon";
+import PairLogo from "@/components/PairLogo";
+import { findPair, usePairs } from "@/lib/pairs";
 import { Glitch, Reveal } from "@/components/motion";
 import BuyOffer from "@/app/c/[slug]/BuyOffer";
 
@@ -36,11 +38,13 @@ function Wake({ id, onDone }: { id: string; onDone: () => void }) {
 /** A company's full page. `embedded` hides the identity header (the /token page renders its own hero). */
 export default function CompanyView({ slug, embedded = false }: { slug: string; embedded?: boolean }) {
   const cfg = useConfig();
+  const pairs = usePairs(cfg?.venue === "stonkfun");
   const { data: d, error, reload } = useApi<CompanyDetail>(`/api/companies/${slug}`, 10000);
   useEffect(() => { if (d && !embedded) document.title = `${d.company.name} ($${d.company.ticker}) — Stonkware`; }, [d, embedded]);
   if (error && !d) return <div className="wrap py-16"><ErrorBox message={error === "not found" ? "No company with that ticker." : error} onRetry={reload} /></div>;
   if (!d) return <div className="wrap space-y-4 py-10"><Skeleton h={90} /><Skeleton h={80} /><Skeleton h={420} /></div>;
   const c = d.company;
+  const qp = findPair(pairs, { mint: c.quoteMint, symbol: c.quoteSymbol });
   const live = c.status === "LIVE";
   const mock = cfg?.mode === "mock";
 
@@ -60,7 +64,7 @@ export default function CompanyView({ slug, embedded = false }: { slug: string; 
             )}
             {c.links.trade && <a href={c.links.trade} target="_blank" rel="noreferrer" className="hover:text-cream">trade ↗</a>}
             {c.links.chart && <a href={c.links.chart} target="_blank" rel="noreferrer" className="hover:text-cream">chart ↗</a>}
-            {live && <span className={c.migrated ? "text-lime" : ""}>{c.venue === "StonkFun" ? (c.migrated ? `graduated · Raydium · ${c.quoteSymbol ?? ""}` : `bonding curve · StonkFun${c.quoteSymbol ? ` · ${c.quoteSymbol} pair` : ""}`) : c.migrated ? "graduated · DAMM v2" : "bonding curve · Meteora"}</span>}
+            {live && <span className={`flex items-center gap-1.5 ${c.migrated ? "text-lime" : ""}`}>{c.quoteSymbol && <PairLogo pair={qp} symbol={c.quoteSymbol} size={14} />}{c.venue === "StonkFun" ? (c.migrated ? `graduated · Raydium · ${qp?.symbol ?? c.quoteSymbol ?? ""}` : `bonding curve · StonkFun${c.quoteSymbol ? ` · paired with ${qp?.symbol ?? c.quoteSymbol}` : ""}`) : c.migrated ? "graduated · DAMM v2" : "bonding curve · Meteora"}</span>}
             <span>launched {ago(c.createdAt)}</span>
           </div>
         </div>

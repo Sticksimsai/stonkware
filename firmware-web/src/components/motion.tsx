@@ -67,10 +67,12 @@ export function Typewriter({ text, speed = 28, className = "", onDone }: { text:
   useEffect(() => {
     if (reduced) { setN(text.length); onDone?.(); return; }
     setN(0);
-    const t = setInterval(() => setN((x) => {
-      if (x >= text.length) { clearInterval(t); onDone?.(); return x; }
-      return x + 1;
-    }), speed);
+    let x = 0;
+    const t = setInterval(() => {
+      if (x >= text.length) { clearInterval(t); onDone?.(); return; }
+      x += 1;
+      setN(x);
+    }, speed);
     return () => clearInterval(t);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text, speed, reduced]);

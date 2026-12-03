@@ -8,6 +8,7 @@ const companyCols = {
   status: S.companies.status, hasImage: sql<number>`${S.companies.image} is not null`, modelLabel: S.companies.modelLabel,
   lifetimeFees: S.companies.lifetimeFees, lifetimeRevenue: S.companies.lifetimeRevenue, lifetimeCompute: S.companies.lifetimeCompute,
   tokensBurned: S.companies.tokensBurned, sleepingUntil: S.companies.sleepingUntil, lastRunAt: S.companies.lastRunAt, createdAt: S.companies.createdAt,
+  quoteMint: S.companies.quoteMint, quoteSymbol: S.companies.quoteSymbol,
   working: sql<number>`exists(select 1 from runs r where r.company_id = ${S.companies.id} and r.status = 'RUNNING')`,
 };
 export type CompanyRow = Awaited<ReturnType<typeof listCompanies>>[number];

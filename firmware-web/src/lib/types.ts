@@ -22,6 +22,7 @@ export type CompanyRow = {
   id: string; slug: string; name: string; ticker: string; tagline: string; status: string; hasImage: boolean; modelLabel: string;
   lifetimeFees: number; lifetimeRevenue: number; lifetimeCompute: number; tokensBurned: string;
   sleepingUntil: string | null; lastRunAt: string | null; createdAt: string; working: boolean;
+  quoteMint?: string | null; quoteSymbol?: string | null;
 };
 export type Offer = {
   id: string; title: string; description: string; priceLamports: number; active: boolean; createdAt: string;
@@ -78,4 +79,7 @@ export type DevChange = {
   files: number; additions: number; deletions: number; createdAt: string; mergedAt: string | null;
 };
 
-export type Pair = { mint: string; symbol: string; name: string; image: string | null; decimals: number | null; category: string | null };
+export type Pair = {
+  mint: string; symbol: string; name: string; image: string | null; decimals: number | null; category: string | null;
+  usdPrice?: number | null; change24h?: number | null; group?: "stocks" | "preipo" | "crypto" | "other";
+};

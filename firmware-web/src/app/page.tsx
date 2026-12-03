@@ -11,6 +11,8 @@ import { Glitch, Reveal, Stars, Ticker } from "@/components/motion";
 import Showcase from "@/components/Showcase";
 import HeroIcons from "@/components/HeroIcons";
 import { BootText, PhosphorField } from "@/components/fx";
+import PairLogo from "@/components/PairLogo";
+import { fmtPct, fmtUsd, usePairs } from "@/lib/pairs";
 import AimCycler from "@/components/AimCycler";
 
 const LOOP: { icon: IconName; t: string; d: string }[] = [
@@ -28,7 +30,26 @@ const sol2 = (n: number) => fmtSol(n, 2);
 
 const KINDS = ["$CHIPS / NVDAx · research desk", "$ROBO / TSLAx · alert bot", "$OPEN / SPYx · market brief", "$TAPE / AAPLx · browser extension", "$CLOSE / MSTRx · daily recaps", "any coin / SOL · anything else"];
 
-/** Before there's any activity, the strip under the hero rolls through what a company can be. */
+/** Before there's any activity, the strip under the hero shows the stocks you can pair with, live from StonkFun. */
+function PairsTape() {
+  const pairs = usePairs().filter((p) => p.group === "stocks" || p.group === "preipo").slice(0, 24);
+  if (pairs.length < 4) return <KindsStrip />;
+  const row = pairs.map((p) => (
+    <Link key={p.mint} href={`/launch?pair=${encodeURIComponent(p.symbol)}`} className="mx-5 inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-mono text-[12px] text-soft transition hover:text-cream">
+      <PairLogo pair={p} size={18} />
+      <span className="text-cream">{p.symbol}</span>
+      {p.usdPrice != null && <span>{fmtUsd(p.usdPrice)}</span>}
+      {p.change24h != null && <span className={p.change24h >= 0 ? "text-lime" : "text-red"}>{fmtPct(p.change24h)}</span>}
+    </Link>
+  ));
+  return (
+    <div className="relative overflow-hidden border-y-2 border-line bg-raise/60 py-2 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]">
+      <div className="kinds" style={{ animationDuration: `${pairs.length * 3}s` }}>{row}{row}</div>
+    </div>
+  );
+}
+
+/** Fallback strip: what a company can be. */
 function KindsStrip() {
   const row = KINDS.map((k, i) => (
     <span key={k} className="mx-6 inline-flex shrink-0 items-center gap-2 whitespace-nowrap font-pixel text-[11px] tracking-wider text-soft">
@@ -82,7 +103,7 @@ export default function Home() {
         </div>
       </section>
 
-      {feed.data?.length ? <Ticker items={feed.data} /> : <KindsStrip />}
+      {feed.data?.length ? <Ticker items={feed.data} /> : <PairsTape />}
 
       <div className="wrap">
         <section className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
@@ -159,7 +180,7 @@ export default function Home() {
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             {LOOP.map((s, i) => (
               <Reveal key={s.t} delay={(i % 4) * 90}>
-                <div className="card lift h-full p-5">
+                <div className="card lift seq h-full p-5" style={{ animationDelay: `${i * 0.6}s` }}>
                   <div className="flex items-center justify-between">
                     <span className="bob inline-block" style={{ animationDelay: `${i * 0.25}s` }}><PixelIcon name={s.icon} size={28} /></span>
                     <span className="font-pixel text-[10px] text-mute">{String(i + 1).padStart(2, "0")}</span>

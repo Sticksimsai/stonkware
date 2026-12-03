@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useState, useEffect, type ReactNode } from "react";
 import PixelIcon, { type IconName } from "./PixelIcon";
 import { useInView, useReducedMotion } from "@/lib/hooks";
+import { findPair, fmtPct, fmtUsd, usePairs } from "@/lib/pairs";
+import PairLogo from "./PairLogo";
+import type { Pair } from "@/lib/types";
 
 type Step = { tool: string; icon: IconName; text: string };
 type Example = {
@@ -85,6 +88,7 @@ const EXAMPLES: Example[] = [
 
 export default function Showcase() {
   const [ref, seen] = useInView<HTMLDivElement>(0.2);
+  const pairs = usePairs(seen);
   const reduced = useReducedMotion();
   const [tab, setTab] = useState(0);
   const [step, setStep] = useState(0);
@@ -111,7 +115,7 @@ export default function Showcase() {
       <div className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
         {EXAMPLES.map((e, i) => (
           <button key={e.id} title={e.label} onClick={() => { setTab(i); setAuto(false); }} className={`notch flex shrink-0 items-center gap-2 border-2 px-3 py-2 font-pixel text-[10px] uppercase transition ${i === tab ? "border-cream bg-raise text-cream" : "border-line text-mute hover:text-cream"}`}>
-            <PixelIcon name={e.icon} size={14} glow={i === tab} /><span className="font-mono text-[11px] normal-case">${e.ticker} <span className="text-mute">/</span> {e.pair}</span>
+            <PairLogo pair={findPair(pairs, { symbol: e.pair })} symbol={e.pair} size={16} /><span className="font-mono text-[11px] normal-case">${e.ticker} <span className="text-mute">/</span> {e.pair}</span>
             {i === tab && auto && <span className="ml-1 h-1 w-6 overflow-hidden bg-line"><span key={tab} className="block h-full bg-cream" style={{ animation: `fill ${(e.steps.length + 3) * 1.1}s linear both` }} /></span>}
           </button>
         ))}
@@ -122,7 +126,7 @@ export default function Showcase() {
           <div className="flex items-center justify-between gap-3">
             <div className="label">the aim</div>
             <span className="pair-chip font-pixel text-[10px]" title={`$${ex.ticker} trades against ${ex.pairName} (${ex.pair}) on StonkFun`}>
-              <b className="font-mono text-[11px] text-cream">${ex.ticker}</b><span className="text-mute"> / </span><b className="font-mono text-[11px] text-cyan">{ex.pair}</b>
+              <b className="font-mono text-[11px] text-cream">${ex.ticker}</b><span className="text-mute"> / </span><b className="font-mono text-[11px] text-cyan">{findPair(pairs, { symbol: ex.pair })?.symbol ?? ex.pair}</b>
             </span>
           </div>
           <p key={ex.id} className="page-enter mt-2 text-[15px] leading-relaxed text-cream">&ldquo;{ex.aim}&rdquo;</p>
@@ -144,7 +148,7 @@ export default function Showcase() {
         <div className="card relative min-h-[380px] min-w-0 overflow-hidden bg-ink p-4 pt-9">
           <div className="absolute left-4 top-3 z-10 font-pixel text-[9px] uppercase text-mute">preview · example</div>
           <div key={ex.id} className="crt-on flex h-full flex-col gap-3">
-            <PairStrip ex={ex} stage={shown} />
+            <PairStrip ex={ex} stage={shown} pair={findPair(pairs, { symbol: ex.pair })} />
             <div className="min-h-0 flex-1"><ex.Preview stage={shown} /></div>
           </div>
         </div>
@@ -166,14 +170,19 @@ const series = (seed: number, n = 28, drift = 1.2) => {
 const pts = (ys: number[], w = 200, h = 48) => ys.map((y, i) => `${((i / (ys.length - 1)) * w).toFixed(1)},${(h - (y / 100) * h).toFixed(1)}`).join(" ");
 
 /** The pair the coin trades against, with a chart drawing in and creator fees landing in the treasury. */
-function PairStrip({ ex, stage }: { ex: Example; stage: number }) {
+function PairStrip({ ex, stage, pair }: { ex: Example; stage: number; pair: Pair | null }) {
   const ys = series([...ex.ticker + ex.pair].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) % 233280);
   const fees = (0.012 * Math.min(stage, ex.steps.length) * (1 + ex.ticker.length / 10)).toFixed(3);
   return (
     <div className="border-2 border-line bg-panel px-3 py-2">
       <div className="flex items-center justify-between gap-3 font-pixel text-[10px] uppercase">
-        <span className="font-mono text-[12px] normal-case"><b className="text-cream">${ex.ticker}</b><span className="text-mute"> / </span><b className="text-cyan">{ex.pair}</b> <span className="text-mute">· {ex.pairName}, tokenized</span></span>
-        <span className="hidden text-mute sm:inline">StonkFun · bonding curve</span>
+        <span className="flex items-center gap-2 font-mono text-[12px] normal-case">
+          <PairLogo pair={pair} symbol={ex.pair} size={20} />
+          <span><b className="text-cream">${ex.ticker}</b><span className="text-mute"> / </span><b className="text-cyan">{pair?.symbol ?? ex.pair}</b> <span className="text-mute">· {ex.pairName}, tokenized</span></span>
+        </span>
+        {pair?.usdPrice != null
+          ? <span className="font-mono text-[11px] normal-case text-soft" title={`${pair.symbol} right now`}>{fmtUsd(pair.usdPrice)} {pair.change24h != null && <span className={pair.change24h >= 0 ? "text-lime" : "text-red"}>{fmtPct(pair.change24h)}</span>}</span>
+          : <span className="hidden text-mute sm:inline">StonkFun · bonding curve</span>}
       </div>
       <div className="mt-1.5 flex items-end gap-3">
         <svg viewBox="0 0 200 48" className="h-10 flex-1" preserveAspectRatio="none" aria-hidden>

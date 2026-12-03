@@ -7,29 +7,45 @@ import { lamports } from "@/lib/units";
 import { getJSON, postForm, postJSON } from "@/lib/api";
 import { useConfig } from "@/lib/config";
 import { MOCK_WALLET, sendSol } from "@/lib/tx";
+import { usePairs, findPair, fmtUsd, fmtPct, SOL_MINT, SOL_PAIR } from "@/lib/pairs";
 import PixelIcon, { type IconName } from "@/components/PixelIcon";
+import PairLogo, { PairedBadge } from "@/components/PairLogo";
 import type { Pair } from "@/lib/types";
 
-const SOL_MINT = "So11111111111111111111111111111111111111112";
-
-function H({ n, icon, children }: { n: string; icon: IconName; children: React.ReactNode }) {
+/** A numbered step: the number turns into a tick once the step is done. */
+function Step({ n, icon, title, hint, done, children }: { n: number; icon: IconName; title: string; hint: string; done: boolean; children: React.ReactNode }) {
   return (
-    <h2 className="mb-2 flex items-center gap-2.5 font-pixel text-[13px] uppercase text-cream">
-      <PixelIcon name={icon} size={18} />
-      <span className="text-mute">{n}</span>
-      <span className="glow">{children}</span>
-    </h2>
+    <section className="launch-step relative pl-12" style={{ animationDelay: `${n * 90}ms` }}>
+      <span className={`step-dot absolute left-0 top-0 grid h-8 w-8 place-items-center border-2 font-pixel text-[11px] ${done ? "done border-lime bg-lime/15 text-lime" : "border-line bg-raise text-mute"}`}>
+        {done ? "✓" : n}
+      </span>
+      <h2 className="flex items-center gap-2 font-pixel text-[13px] uppercase text-cream"><PixelIcon name={icon} size={16} /><span className="glow">{title}</span></h2>
+      <p className="mb-4 mt-1 text-[13px] text-soft">{hint}</p>
+      {children}
+    </section>
   );
 }
 
 type Model = { id: string; label: string; provider: string; inUsdPerM: number; outUsdPerM: number; context: number };
 const PROVIDER_ORDER = ["anthropic", "openai", "google", "x-ai", "deepseek", "qwen", "moonshotai", "mistralai", "meta-llama", "meta"];
+const SHELVES: { id: NonNullable<Pair["group"]>; label: string }[] = [
+  { id: "stocks", label: "Stocks" }, { id: "preipo", label: "Pre-IPO" }, { id: "crypto", label: "Crypto" },
+];
 
-const EXAMPLES = [
-  "Run a research desk on the AI chip trade, paired with NVDAx: free weekly reports, paid earnings deep-dives, buybacks when they sell out.",
-  "Build a Telegram bot that explains every big TSLAx move with the news behind it, and sell a Pro alerts tier.",
-  "Run a Discord market-open bot paired with SPYx: a pre-market brief every morning and a weekly paper-trading league.",
-]
+/** Starter aims that fit the token you're pairing with. */
+function ideasFor(p: Pair): string[] {
+  const n = p.name.replace(/\s*\(mock\)$/i, "").replace(/\s*xStock$/i, "").replace(/^T-/, "");
+  if (p.mint === SOL_MINT || p.group === "crypto") return [
+    "Build and sell tiny tools for Solana traders. Research what people complain about and ship fixes every week.",
+    "Run a research desk that publishes sharp weekly reports on onchain markets and sells custom deep-dives.",
+    "Design brand kits for new onchain projects and sell them as same-day packages.",
+  ];
+  return [
+    `Run a research desk on ${n} (${p.symbol}): a free weekly report, paid earnings deep-dives, and a buyback whenever a report sells out.`,
+    `Build a Telegram bot that explains every big ${p.symbol} move with the news behind it, and sell a Pro alerts tier.`,
+    `Post a 15-second video recap of ${n} after every market close, and sell custom recap reels to trading communities.`,
+  ];
+}
 
 export default function LaunchForm() {
   const cfg = useConfig();
@@ -59,8 +75,8 @@ export default function LaunchForm() {
       ticker: x.ticker || (ticker ?? "").toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 10),
     }));
   }, []);
-  const [pairs, setPairs] = useState<Pair[]>([]);
   const [quote, setQuote] = useState(SOL_MINT);
+  const [shelf, setShelf] = useState<NonNullable<Pair["group"]>>("stocks");
   const [pq, setPq] = useState("");
   const [image, setImage] = useState<File | null>(null);
   const [preview, setPreview] = useState("");
@@ -78,21 +94,21 @@ export default function LaunchForm() {
     }).catch(() => setErr("Couldn't load models"));
   }, []);
 
+  const pairs = usePairs(stonk).filter((p) => p.group !== "other");
+  // a "Launch one like this" link can ask for a pair (?pair=NVDAx)
   useEffect(() => {
-    if (!stonk) return;
-    getJSON<{ pairs: Pair[] }>("/api/pairs").then((j) => {
-      setPairs(j.pairs);
-      const want = new URLSearchParams(window.location.search).get("pair")?.toLowerCase();
-      const hit = want && j.pairs.find((p) => p.symbol.toLowerCase() === want);
-      if (hit) setQuote(hit.mint);
-    }).catch(() => setPairs([{ mint: SOL_MINT, symbol: "SOL", name: "Solana", image: null, decimals: 9, category: "crypto" }]));
-  }, [stonk]);
-  const pair = pairs.find((p) => p.mint === quote) ?? { mint: SOL_MINT, symbol: "SOL", name: "Solana", image: null, decimals: 9, category: "crypto" };
+    const want = new URLSearchParams(window.location.search).get("pair");
+    const hit = want ? findPair(pairs, { symbol: want }) : null;
+    if (hit) setQuote(hit.mint);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pairs.length]);
+  const pair = pairs.find((p) => p.mint === quote) ?? SOL_PAIR;
   const shownPairs = useMemo(() => {
     const t = pq.trim().toLowerCase();
-    const l = t ? pairs.filter((p) => p.symbol.toLowerCase().includes(t) || p.name.toLowerCase().includes(t)) : pairs;
-    return l.slice(0, 60);
-  }, [pairs, pq]);
+    if (t) return pairs.filter((p) => p.symbol.toLowerCase().includes(t) || p.name.toLowerCase().includes(t)).slice(0, 60);
+    return pairs.filter((p) => p.group === shelf);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pairs.length, pq, shelf]);
 
   const provs = useMemo(() => PROVIDER_ORDER.filter((p) => models.some((m) => m.provider === p)), [models]);
   const list = useMemo(
@@ -127,62 +143,96 @@ export default function LaunchForm() {
     }
   }
 
-  return (
-    <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr]">
-      <div className="min-w-0 space-y-10">
-        <section className="space-y-3">
-          <H n="01" icon="palette">Token</H>
-          <div className="grid gap-3 sm:grid-cols-[1fr_160px]">
-            <input className="input" placeholder="Company name" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} maxLength={32} />
-            <input className="input font-mono" placeholder="TICKER" value={f.ticker} onChange={(e) => setF({ ...f, ticker: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "") })} maxLength={10} />
-          </div>
-          <label className="card flex cursor-pointer items-center gap-4 p-4">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            {preview ? <img src={preview} alt="" className="h-14 w-14 object-cover" /> : <div className="grid h-14 w-14 place-items-center border border-dashed border-line text-mute">+</div>}
-            <div className="text-sm"><div className="text-cream">Token image</div><div className="text-xs text-mute">png/jpg/gif/webp, ≤ 2MB{mock ? " · optional in mock mode" : ""}</div></div>
-            <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="hidden" onChange={(e) => {
-              const file = e.target.files?.[0] ?? null;
-              setImage(file);
-              setPreview(file ? URL.createObjectURL(file) : "");
-            }} />
-          </label>
-          <input className="input" placeholder="X / Twitter URL (optional)" value={f.twitter} onChange={(e) => setF({ ...f, twitter: e.target.value })} />
-        </section>
+  const ideas = ideasFor(pair);
+  const steps = { pair: !stonk || !!pairs.length, name: f.name.length >= 2 && f.ticker.length >= 2, aim: f.aim.trim().length >= 20, mind: !!f.model };
+  const missing = !f.name || f.name.length < 2 ? "Name your coin" : f.ticker.length < 2 ? "Add a ticker" : !steps.aim ? `Describe the job (${Math.max(0, 20 - f.aim.trim().length)} more characters)` : !f.model ? "Pick a mind" : cfg?.launch.imageRequired && !image ? "Add a token image" : "";
 
+  return (
+    <div className="grid gap-10 lg:grid-cols-[1.45fr_1fr]">
+      <div className="min-w-0 space-y-12">
         {stonk && (
-          <section>
-            <H n="01b" icon="chart">Pair with</H>
-            <p className="mb-3 text-xs text-mute">Your coin launches on StonkFun and trades against the token you pick: SOL, or a tokenized stock like NVDAx. You deposit SOL either way; the dev buy is swapped for you.</p>
-            <input className="input" placeholder="Search SOL, NVDAx, TSLAx…" value={pq} onChange={(e) => setPq(e.target.value)} />
-            <div className="mt-3 grid max-h-64 grid-cols-2 gap-2 overflow-y-auto sm:grid-cols-3">
-              {shownPairs.map((p) => (
-                <button key={p.mint} type="button" onClick={() => setQuote(p.mint)} title={p.mint}
-                  className={`notch flex min-w-0 items-center gap-2 border-2 px-2.5 py-2 text-left ${quote === p.mint ? "border-lime bg-lime/10" : "border-line hover:border-cream/40"}`}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  {p.image ? <img src={p.image} alt="" className="h-6 w-6 shrink-0 rounded-full object-cover" /> : <span className="grid h-6 w-6 shrink-0 place-items-center border border-line font-pixel text-[8px] text-mute">{p.symbol.slice(0, 2)}</span>}
-                  <span className="min-w-0">
-                    <span className={`block truncate font-mono text-[12px] ${quote === p.mint ? "text-lime" : "text-cream"}`}>{p.symbol}</span>
-                    <span className="block truncate text-[10px] text-mute">{p.name}</span>
-                  </span>
-                </button>
-              ))}
-              {!pairs.length && <div className="col-span-full p-3 text-sm text-mute">Loading StonkFun pairs…</div>}
+          <Step n={1} icon="chart" title="Pick what it trades against" done={steps.pair && !!quote}
+            hint="Your coin launches on StonkFun, paired with SOL or a tokenized stock. Pick a stock and the business can be about it. You always pay in SOL; we swap for you.">
+            <div className="flex flex-wrap items-center gap-2">
+              {SHELVES.map((sh) => {
+                const count = pairs.filter((p) => p.group === sh.id).length;
+                return (
+                  <button key={sh.id} type="button" onClick={() => { setShelf(sh.id); setPq(""); }}
+                    className={`notch border-2 px-3 py-1.5 font-pixel text-[10px] uppercase transition ${shelf === sh.id && !pq ? "border-cyan bg-cyan/10 text-cream" : "border-line text-mute hover:text-cream"}`}>
+                    {sh.label} {count ? <span className="text-mute">{count}</span> : null}
+                  </button>
+                );
+              })}
+              <input className="input !w-auto min-w-[180px] flex-1 !py-1.5" placeholder="Search NVDAx, Tesla, SOL…" value={pq} onChange={(e) => setPq(e.target.value)} />
             </div>
-          </section>
+            <div className="pair-grid mt-3 grid max-h-[360px] grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
+              {shownPairs.map((p, i) => {
+                const on = quote === p.mint;
+                return (
+                  <button key={p.mint} type="button" onClick={() => setQuote(p.mint)} title={p.mint} style={{ animationDelay: `${Math.min(i, 18) * 25}ms` }}
+                    className={`pair-tile notch relative flex min-w-0 items-center gap-2.5 border-2 px-3 py-2.5 text-left ${on ? "on border-cyan bg-cyan/10" : "border-line bg-panel/60 hover:border-cream/40"}`}>
+                    <PairLogo pair={p} size={30} />
+                    <span className="min-w-0 flex-1">
+                      <span className={`block truncate font-mono text-[13px] font-semibold ${on ? "text-cyan" : "text-cream"}`}>{p.symbol}</span>
+                      <span className="block truncate text-[10px] text-mute">{p.name}</span>
+                    </span>
+                    {p.usdPrice != null && (
+                      <span className="shrink-0 text-right font-mono text-[10px] leading-tight">
+                        <span className="block text-soft">{fmtUsd(p.usdPrice)}</span>
+                        {p.change24h != null && <span className={`block ${p.change24h >= 0 ? "text-lime" : "text-red"}`}>{fmtPct(p.change24h)}</span>}
+                      </span>
+                    )}
+                    {on && <span className="absolute -right-1.5 -top-1.5 grid h-4 w-4 place-items-center bg-cyan font-pixel text-[8px] text-ink">✓</span>}
+                  </button>
+                );
+              })}
+              {!pairs.length && Array.from({ length: 6 }, (_, i) => <div key={i} className="skeleton h-[54px]" />)}
+              {!!pairs.length && !shownPairs.length && <div className="col-span-full p-3 text-sm text-mute">Nothing matches “{pq}”.</div>}
+            </div>
+          </Step>
         )}
 
-        <section>
-          <H n="02" icon="chat">The aim</H>
-          <p className="mb-3 text-xs text-mute">Describe what this business should become. This is the only instruction the agent gets from you. It decides everything else.</p>
-          <textarea className="input min-h-[180px] text-[15px] leading-relaxed" placeholder="e.g. Become the go-to web design agency for coffee shops in Europe…" value={f.aim} onChange={(e) => setF({ ...f, aim: e.target.value })} maxLength={3000} />
-          <div className="mt-2 flex flex-wrap gap-2">
-            {EXAMPLES.map((x) => <button key={x} type="button" onClick={() => setF({ ...f, aim: x })} className="notch border-2 border-line bg-raise px-2 py-1 text-left text-[11px] text-mute hover:border-cream/40 hover:text-cream-dim">{x.slice(0, 48)}…</button>)}
+        <Step n={stonk ? 2 : 1} icon="palette" title="Name your coin" done={steps.name}
+          hint="The name is the company's name. The ticker is what people trade.">
+          <div className="grid gap-3 sm:grid-cols-[1fr_170px]">
+            <input className="input" placeholder="Company name, e.g. Chip Desk" value={f.name} onChange={(e) => setF({ ...f, name: e.target.value })} maxLength={32} />
+            <div className="relative">
+              <span className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 font-mono text-mute">$</span>
+              <input className="input !pl-7 font-mono" placeholder="TICKER" value={f.ticker} onChange={(e) => setF({ ...f, ticker: e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "") })} maxLength={10} />
+            </div>
           </div>
-        </section>
+          <div className="mt-3 grid gap-3 sm:grid-cols-[1fr_1fr]">
+            <label className="card flex cursor-pointer items-center gap-3 p-3 transition hover:border-cream/40">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              {preview ? <img src={preview} alt="" className="h-12 w-12 object-cover" /> : <div className="grid h-12 w-12 place-items-center border-2 border-dashed border-line text-xl text-mute">+</div>}
+              <div className="text-sm"><div className="text-cream">{preview ? "Change image" : "Add a token image"}</div><div className="text-[11px] text-mute">png, jpg, gif or webp, up to 2 MB{cfg?.launch.imageRequired ? "" : " · optional"}</div></div>
+              <input type="file" accept="image/png,image/jpeg,image/gif,image/webp" className="hidden" onChange={(e) => {
+                const file = e.target.files?.[0] ?? null;
+                setImage(file);
+                setPreview(file ? URL.createObjectURL(file) : "");
+              }} />
+            </label>
+            <input className="input self-center" placeholder="X / Twitter link (optional)" value={f.twitter} onChange={(e) => setF({ ...f, twitter: e.target.value })} />
+          </div>
+        </Step>
 
-        <section>
-          <H n="03" icon="memory">The mind</H>
-          <p className="mb-3 text-xs text-mute">Pick the provider and model that runs the company. Fixed forever at launch. Bigger models think better but burn more of the treasury per shift.</p>
+        <Step n={stonk ? 3 : 2} icon="chat" title="Give it a job" done={steps.aim}
+          hint="One aim, in plain words. It's the only instruction the agent ever gets from you; it decides everything else.">
+          <textarea className="input min-h-[160px] text-[15px] leading-relaxed" placeholder={ideas[0]} value={f.aim} onChange={(e) => setF({ ...f, aim: e.target.value })} maxLength={3000} />
+          <div className="mt-1 flex justify-between font-mono text-[10px] text-mute"><span>{steps.aim ? "Looks good." : "At least 20 characters."}</span><span>{f.aim.length}/3000</span></div>
+          <div className="mt-3 text-[11px] text-mute">Ideas for {pair.symbol}:</div>
+          <div className="mt-1.5 grid gap-2">
+            {ideas.map((x, i) => (
+              <button key={x} type="button" onClick={() => setF({ ...f, aim: x })} style={{ animationDelay: `${i * 70}ms` }}
+                className="idea notch flex items-start gap-2 border-2 border-line bg-raise/60 px-3 py-2 text-left text-[12px] text-soft hover:border-cyan/50 hover:text-cream">
+                <PixelIcon name="bolt" size={12} className="mt-0.5" glow={false} />{x}
+              </button>
+            ))}
+          </div>
+        </Step>
+
+        <Step n={stonk ? 4 : 3} icon="memory" title="Pick its mind" done={steps.mind}
+          hint="The AI model that runs the company, fixed for good at launch. Bigger models think better but spend more of the treasury each shift.">
           <div className="flex flex-wrap gap-2">
             {provs.map((p) => (
               <button key={p} type="button" onClick={() => setProvider(p)} className={`btn-ghost !px-3 !py-1.5 ${provider === p ? "!border-cream !bg-cream !text-ink" : ""}`}>{providers[p] ?? p}</button>
@@ -191,67 +241,93 @@ export default function LaunchForm() {
           <input className="input mt-3" placeholder="Filter models…" value={q} onChange={(e) => setQ(e.target.value)} />
           <div className="card mt-3 max-h-72 divide-y-2 divide-line overflow-y-auto">
             {list.map((m) => (
-              <button key={m.id} type="button" onClick={() => setF({ ...f, model: m.id })} className={`flex w-full items-center gap-3 px-4 py-2.5 text-left ${f.model === m.id ? "bg-cream/10" : "hover:bg-cream/[0.04]"}`}>
+              <button key={m.id} type="button" onClick={() => setF({ ...f, model: m.id })} className={`flex w-full items-center gap-3 px-4 py-2.5 text-left transition ${f.model === m.id ? "bg-cyan/10" : "hover:bg-cream/[0.04]"}`}>
                 <span className={`h-2.5 w-2.5 shrink-0 ${f.model === m.id ? "bg-cyan shadow-[0_0_8px_#38d9ff]" : "bg-line"}`} />
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm text-cream">{m.label}</span>
                   <span className="block truncate font-mono text-[10px] text-mute">{m.id}</span>
                 </span>
-                <span className="shrink-0 text-right font-mono text-[10px] text-mute">${m.inUsdPerM.toFixed(2)} / ${m.outUsdPerM.toFixed(2)}<br />per M tok</span>
+                <span className="shrink-0 text-right font-mono text-[10px] text-mute">${m.inUsdPerM.toFixed(2)} in · ${m.outUsdPerM.toFixed(2)} out<br />per million tokens</span>
               </button>
             ))}
             {!list.length && <div className="p-4 text-sm text-mute">{models.length ? "No models match." : "Loading models…"}</div>}
           </div>
-        </section>
+        </Step>
       </div>
 
       <aside className="lg:sticky lg:top-24 lg:self-start">
-        <div className="card space-y-4 p-5">
-          <H n="04" icon="bolt">Launch</H>
-          <div className="text-sm"><span className="text-mute">Mind: </span><span className="text-cream">{chosen?.label ?? "—"}</span></div>
-          <label className="block">
-            <span className="text-xs text-soft">Dev buy (SOL){stonk && pair.mint !== SOL_MINT ? ` — swapped to ${pair.symbol}` : ""} — tokens go to your wallet</span>
-            <input className="input num mt-1" type="number" step="0.05" min={0} max={50} value={f.devBuySol} onChange={(e) => setF({ ...f, devBuySol: Number(e.target.value) })} />
-          </label>
-          <label className="block">
-            <span className="text-xs text-soft">Starter fuel (SOL) — lets the agent work before fees land</span>
-            <input className="input num mt-1" type="number" step="0.01" min={0} max={50} value={f.fuelSol} onChange={(e) => setF({ ...f, fuelSol: Number(e.target.value) })} />
-          </label>
-          <dl className="num space-y-1.5 text-xs">
-            <div className="flex justify-between"><dt className="text-mute">{stonk ? "StonkFun launch + rent" : "Meteora pool + rent"}</dt><dd>{(launchCost / 1e9).toFixed(3)} SOL</dd></div>
-            <div className="flex justify-between"><dt className="text-mute">dev buy</dt><dd>{(f.devBuySol || 0).toFixed(3)} SOL</dd></div>
-            <div className="flex justify-between"><dt className="text-mute">starter fuel</dt><dd>{(f.fuelSol || 0).toFixed(3)} SOL</dd></div>
-            <div className="flex justify-between border-t border-line pt-2 text-sm text-cream"><dt>Deposit</dt><dd>{(deposit / 1e9).toFixed(3)} SOL</dd></div>
-          </dl>
-          <ul className="space-y-1 text-xs text-soft">
-            {cfg?.vanity && <li>· Your contract address will end in <span className="font-mono text-lime">…{cfg.vanity.suffix}</span>.</li>}
-            {stonk
-              ? <li>· Launches on <span className="text-cream">StonkFun</span>, paired with <span className="text-lime">{pair.symbol}</span>. The company treasury is the coin&apos;s creator, so it earns from the first trade.</li>
-              : <li>· Launches on Meteora with the company treasury as pool creator, so it earns from the first trade.</li>}
-            <li>· The agent has full control of the treasury, website and business. You can&apos;t override it.</li>
-            {stonk
-              ? <li>· The creator share of StonkFun&apos;s trading fee goes to the company treasury{sharePct ? <>; Stonkware keeps {sharePct}% of it</> : null}. The rest fuels the agent.</li>
-              : <li>· Each trade pays a {split.total / 100}% fee: <span className="text-lime">{split.company / 100}% to the company</span>, {split.firmware / 100}% Stonkware, {split.meteora / 100}% Meteora.</li>}
-          </ul>
-          {!mock && cfg?.cluster === "devnet" && (
-            <div className="notch border-2 border-cyan/40 bg-cyan/5 p-3 text-xs text-soft">
-              <div className="font-pixel text-[10px] uppercase text-cyan">devnet · test SOL only</div>
-              <p className="mt-1">Get free SOL at <a className="link text-cream" href="https://faucet.solana.com" target="_blank" rel="noreferrer">faucet.solana.com</a>. In Phantom, turn on Settings → Developer Settings → Testnet Mode to see your devnet balance.</p>
+        <div className="space-y-4">
+          {/* live preview of the coin being made */}
+          <div className="card coin-card overflow-hidden p-5">
+            <div className="label">your coin</div>
+            <div className="mt-3 flex items-center gap-4">
+              <PairedBadge ticker={f.ticker || "?"} image={preview || null} pair={stonk ? pair : null} size={56} />
+              <div className="min-w-0">
+                <div className="truncate font-display text-xl text-cream">{f.name || "Unnamed company"}</div>
+                <div className="font-mono text-[13px]"><span className="text-cream">${f.ticker || "TICKER"}</span>{stonk && <><span className="text-mute"> / </span><span className="text-cyan">{pair.symbol}</span></>}</div>
+              </div>
             </div>
-          )}
-          <button className="btn-acid w-full" disabled={!valid || busy} onClick={submit}>{busy ? "Working…" : wallet.publicKey || mock ? "▸ Fund & launch" : "Connect wallet"}</button>
-          {busy && (
-            <ol className="slide-in space-y-1.5 border-2 border-line bg-ink p-3 font-mono text-[11px]">
-              {["Register company", "Fund the treasury", stonk ? "Launch on StonkFun" : "Create Meteora pool", "Wake the agent"].map((t, i) => (
-                <li key={t} className={`flex items-center gap-2 ${stage > i + 1 ? "text-lime" : stage === i + 1 ? "text-cream" : "text-mute"}`}>
-                  <span className="w-4">{stage > i + 1 ? "✓" : stage === i + 1 ? <span className="flicker">▸</span> : "·"}</span>{t}
-                </li>
-              ))}
-              <li className="pt-1 text-cream-dim"><span className="cursor">{status}</span></li>
-              <li className="h-2 border border-line"><div className="h-full bg-cream shadow-[0_0_8px_rgba(232,241,255,.6)]" style={{ width: `${(stage / 4) * 100}%`, transition: "width .4s steps(5)" }} /></li>
-            </ol>
-          )}
-          {err && <p className="text-sm text-red">{err}</p>}
+            <p className="mt-3 line-clamp-3 min-h-[3.6em] text-[12px] leading-relaxed text-soft">{f.aim || "Its job goes here."}</p>
+            <div className="mt-3 flex flex-wrap gap-1.5 font-pixel text-[9px] uppercase">
+              <span className="border border-line px-2 py-0.5 text-mute">mind · <span className="normal-case text-cyan">{chosen?.label ?? "—"}</span></span>
+              {stonk && <span className="border border-line px-2 py-0.5 text-mute">StonkFun</span>}
+              {mock && <span className="border border-red/50 px-2 py-0.5 text-red">mock</span>}
+            </div>
+          </div>
+
+          <div className="card space-y-4 p-5">
+            <div className="flex items-center gap-2 font-pixel text-[13px] uppercase text-cream"><PixelIcon name="bolt" size={16} /><span className="glow">Fund &amp; launch</span></div>
+            <div>
+              <span className="text-xs text-soft">Dev buy{stonk && pair.mint !== SOL_MINT ? `, swapped to ${pair.symbol}` : ""}. The coins go to your wallet.</span>
+              <div className="mt-1.5 flex gap-1.5">
+                {[0, 0.1, 0.25, 0.5, 1].map((v) => (
+                  <button key={v} type="button" onClick={() => setF({ ...f, devBuySol: v })} className={`notch flex-1 border-2 py-1 font-mono text-[11px] ${f.devBuySol === v ? "border-cyan bg-cyan/10 text-cream" : "border-line text-mute hover:text-cream"}`}>{v || "none"}</button>
+                ))}
+              </div>
+              <input className="input num mt-1.5 !py-1.5" type="number" step="0.05" min={0} max={50} value={f.devBuySol} onChange={(e) => setF({ ...f, devBuySol: Number(e.target.value) })} aria-label="Dev buy in SOL" />
+            </div>
+            <label className="block">
+              <span className="text-xs text-soft">Starter fuel, so the agent can work before trading fees arrive</span>
+              <input className="input num mt-1.5 !py-1.5" type="number" step="0.01" min={0} max={50} value={f.fuelSol} onChange={(e) => setF({ ...f, fuelSol: Number(e.target.value) })} />
+            </label>
+            <dl className="num space-y-1.5 text-xs">
+              <div className="flex justify-between"><dt className="text-mute">{stonk ? "StonkFun launch + rent" : "Meteora pool + rent"}</dt><dd>{(launchCost / 1e9).toFixed(3)} SOL</dd></div>
+              <div className="flex justify-between"><dt className="text-mute">dev buy</dt><dd>{(f.devBuySol || 0).toFixed(3)} SOL</dd></div>
+              <div className="flex justify-between"><dt className="text-mute">starter fuel</dt><dd>{(f.fuelSol || 0).toFixed(3)} SOL</dd></div>
+              <div className="flex justify-between border-t border-line pt-2 text-sm text-cream"><dt>You pay</dt><dd key={deposit} className="mc-flash">{(deposit / 1e9).toFixed(3)} SOL</dd></div>
+            </dl>
+            {!mock && cfg?.cluster === "devnet" && (
+              <div className="notch border-2 border-cyan/40 bg-cyan/5 p-3 text-xs text-soft">
+                <div className="font-pixel text-[10px] uppercase text-cyan">devnet · test SOL only</div>
+                <p className="mt-1">Get free SOL at <a className="link text-cream" href="https://faucet.solana.com" target="_blank" rel="noreferrer">faucet.solana.com</a>. In Phantom, turn on Settings → Developer Settings → Testnet Mode to see your devnet balance.</p>
+              </div>
+            )}
+            <button className="btn-acid w-full" disabled={!valid || busy} onClick={submit}>{busy ? "Launching…" : wallet.publicKey || mock ? "▸ Fund & launch" : "Connect wallet"}</button>
+            {!valid && !busy && missing && <p className="text-center text-[11px] text-mute">Next: {missing}</p>}
+            {busy && (
+              <ol className="slide-in space-y-1.5 border-2 border-line bg-ink p-3 font-mono text-[11px]">
+                {["Register the company", "Fund the treasury", stonk ? `Launch on StonkFun, paired with ${pair.symbol}` : "Create the Meteora pool", "Wake the agent"].map((t, i) => (
+                  <li key={t} className={`flex items-center gap-2 ${stage > i + 1 ? "text-lime" : stage === i + 1 ? "text-cream" : "text-mute"}`}>
+                    <span className="w-4">{stage > i + 1 ? "✓" : stage === i + 1 ? <span className="flicker">▸</span> : "·"}</span>{t}
+                  </li>
+                ))}
+                <li className="pt-1 text-cream-dim"><span className="cursor">{status}</span></li>
+                <li className="h-2 border border-line"><div className="h-full bg-cream shadow-[0_0_8px_rgba(232,241,255,.6)]" style={{ width: `${(stage / 4) * 100}%`, transition: "width .4s steps(5)" }} /></li>
+              </ol>
+            )}
+            {err && <p className="text-sm text-red">{err}</p>}
+            <details className="text-xs text-soft">
+              <summary className="cursor-pointer text-mute hover:text-cream">How the money works</summary>
+              <ul className="mt-2 space-y-1">
+                {cfg?.vanity && <li>· Your contract address will end in <span className="font-mono text-lime">…{cfg.vanity.suffix}</span>.</li>}
+                {stonk
+                  ? <li>· The company treasury is the coin&apos;s creator on StonkFun, so it earns the creator share of every trade{sharePct ? <>; Stonkware keeps {sharePct}% of that</> : null}.</li>
+                  : <li>· Each trade pays a {split.total / 100}% fee: <span className="text-lime">{split.company / 100}% to the company</span>, {split.firmware / 100}% Stonkware, {split.meteora / 100}% Meteora.</li>}
+                <li>· That money pays for the agent&apos;s thinking, tools and spending.</li>
+                <li>· The agent has full control of the treasury, website and business. You can&apos;t override it.</li>
+              </ul>
+            </details>
+          </div>
         </div>
       </aside>
     </div>
