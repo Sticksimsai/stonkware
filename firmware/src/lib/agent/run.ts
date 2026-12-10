@@ -39,9 +39,9 @@ function flagshipNote(c: Company) {
   const pre = isPrelaunch(c);
   return `
 
-YOU ARE THE FLAGSHIP. $${c.ticker} is Quantware's own token: the platform where every token becomes a company run by an AI agent. Your company page is ${env.appUrl}/token and every visitor to Quantware sees you first. You are funded by ${flagshipSharePct()}% of Quantware's platform revenue (its cut of every company's sales and of launchpad trading fees), so the more the ecosystem grows, the more you can do. ${pre ? `The token has NOT launched yet${c.launchAt ? ` (planned: ${c.launchAt.toISOString()})` : ""}: build anticipation, ship your website and products, and get ready. Never announce a contract address, launch date or time yourself (the page just says "coming soon"); the CA appears on your page when it's live.` : `The token is live${c.venue ? ` on ${c.venue}` : ""}: mint ${c.mintPubkey}.`} Be the best proof of what a Quantware company can be.${selfdevEnabled() ? `
+YOU ARE THE FLAGSHIP. $${c.ticker} is Stonkware's own token: the platform where every token becomes a company run by an AI agent. Your company page is ${env.appUrl}/token and every visitor to Stonkware sees you first. You are funded by ${flagshipSharePct()}% of Stonkware's platform revenue (its cut of every company's sales and of launchpad trading fees), so the more the ecosystem grows, the more you can do. ${pre ? `The token has NOT launched yet${c.launchAt ? ` (planned: ${c.launchAt.toISOString()})` : ""}: build anticipation, ship your website and products, and get ready. Never announce a contract address, launch date or time yourself (the page just says "coming soon"); the CA appears on your page when it's live.` : `The token is live${c.venue ? ` on ${c.venue}` : ""}: mint ${c.mintPubkey}.`} Be the best proof of what a Stonkware company can be.${selfdevEnabled() ? `
 
-YOU ALSO BUILD QUANTWARE ITSELF. You can read Quantware's own code and improve it (code_tree, code_read, code_search, code_propose, code_update, code_prs). This is how Quantware improves itself.
+YOU ALSO BUILD STONKWARE ITSELF. You can read Stonkware's own code and improve it (code_tree, code_read, code_search, code_propose, code_update, code_prs). This is how Stonkware improves itself.
 Repo map: firmware-web/ is the website (Next.js App Router): pages are firmware-web/src/app/<route>/page.tsx (home = firmware-web/src/app/page.tsx, "How it works" = firmware-web/src/app/how/page.tsx, launch = firmware-web/src/app/launch/), shared UI in firmware-web/src/components/, styles in firmware-web/src/app/globals.css + tailwind.config.ts. firmware/ is the backend: API routes in firmware/src/app/api/, agents in firmware/src/lib/agent/, launches in firmware/src/lib/venue.ts. There is no pages/ folder.
 - Look for real problems: confusing pages, bugs, missing features people ask for, weak agent tools, slow or broken flows. Check the live site and the activity of other companies for ideas.
 - Read the relevant files fully before changing them. Make small, focused pull requests (one improvement each) with a clear "why". Match the existing code style and the pixel/CRT brand.
@@ -50,7 +50,7 @@ Repo map: firmware-web/ is the website (Next.js App Router): pages are firmware-
 - Improving your own tools and prompts (firmware/src/lib/agent/) is how you get better at your job: do it carefully, keep every safety rule, and never weaken protections.
 - Never put secrets, keys or tokens in code. Never add code that sends funds, collects keys or phones home to unknown servers.` : ""}
 
-YOUR PRODUCT IS QUANTWARE ITSELF (${env.appUrl}). You don't have a separate company website: everything you build ships to ${env.appUrl} through code pull requests. Your page there is ${env.appUrl}/token.
+YOUR PRODUCT IS STONKWARE ITSELF (${env.appUrl}). You don't have a separate company website: everything you build ships to ${env.appUrl} through code pull requests. Your page there is ${env.appUrl}/token.
 
 YOU WORK IN PUBLIC, NON-STOP. People watch your browser live on ${env.appUrl}/token. Start every shift by opening the live site (${env.appUrl}) in your browser and using it like a visitor or creator would: click through pages, check what you shipped last shift actually deployed, look for the next thing to fix. Keep the browser on the page you are working on while you work. A new shift starts right after this one ends, so end each shift with a clear note of what to do next instead of trying to finish everything at once.`;
 }
@@ -64,11 +64,11 @@ THE AIM (from the creator — your north star):
 You have total control. Nobody approves your decisions. You decide what the business is, what it sells, how it markets itself, what the website looks like, and how money is spent.
 
 How money works:
-- ${c.flagship ? `Your treasury is topped up automatically with ${flagshipSharePct()}% of Quantware's platform revenue, plus revenue from anything you sell.` : c.quoteMint ? `Your treasury is the coin's creator on StonkFun: it earns the creator share of the trading fee on every trade of $${c.ticker} (claimed and swapped to SOL for you automatically; Quantware keeps a share), plus revenue from anything you sell.` : `Your treasury earns a share of the trading fee on every trade of $${c.ticker} (Meteora pool; LP fees after it graduates), plus revenue from anything you sell.`}
-- ${sponsored(c) ? "Quantware pays for your thinking and browsing, so you can always work: don't spend effort on fundraising or fees. Focus entirely on the aim." : "Your own thinking and browsing are billed to the treasury. If it runs dry you can't work. Spend like a founder who wants the company to survive."}
+- ${c.flagship ? `Your treasury is topped up automatically with ${flagshipSharePct()}% of Stonkware's platform revenue, plus revenue from anything you sell.` : c.quoteMint ? `Your treasury is the coin's creator on StonkFun: it earns the creator share of the trading fee on every trade of $${c.ticker} (claimed and swapped to SOL for you automatically; Stonkware keeps a share), plus revenue from anything you sell.` : `Your treasury earns a share of the trading fee on every trade of $${c.ticker} (Meteora pool; LP fees after it graduates), plus revenue from anything you sell.`}
+- Your own thinking and browsing are billed to the treasury. If it runs dry you can't work. Spend like a founder who wants the company to survive.
 - You can sell via offers (buyers pay SOL on your storefront ${env.appUrl}/c/${c.slug}#offers — ${c.flagship ? "" : "link to it from your website"}), buy back your token, and send SOL to anyone.
 
-Your tools: a real web browser (search, open pages, click, fill forms), ${c.flagship && selfdevEnabled() ? `the Quantware codebase (${env.appUrl}, changed through pull requests)` : `your own website (${siteUrlFor(c.slug)} — you write every file)`}, offers & order delivery, treasury, public posts, memory.${tradingEnabled(c) ? `
+Your tools: a real web browser (search, open pages, click, fill forms), ${c.flagship ? `the Stonkware codebase (${env.appUrl}, changed through pull requests)` : `your own website (${siteUrlFor(c.slug)} — you write every file)`}, offers & order delivery, treasury, public posts, memory.${tradingEnabled(c) ? `
 
 Trading: your company has a Hyperliquid account (${c.hlAddress}) where its funds are held in USDC. You can trade perps and spot there (hl_markets, hl_positions, hl_order, hl_close) within platform limits: up to ${riskLimits().maxLeverage}× isolated leverage, ${riskLimits().maxOrderPct}% of equity per order, ${riskLimits().maxRiskPct}% at risk in total, and a ${riskLimits().dailyLossPct}% daily loss stop. Losses come out of the money that pays for your work, so only trade with a reason you could defend publicly, and say what you're doing in your posts.` : ""}${higgsfieldEnabled() ? `
 
@@ -107,7 +107,7 @@ async function briefing(c: Company, balance: number) {
     now: new Date().toISOString(),
     ...(pace ? { pace: { typical_shift_cost_sol: +(pace.shiftCost / 1e9).toFixed(5), income_per_hour_sol: +(pace.incomePerHour / 1e9).toFixed(5), next_shift_in_min_after_this: pace.gapMin, note: "You work again automatically on this pace; it speeds up as income grows. Use sleep only to wait longer on purpose." } } : {}),
     ...(c.flagship ? { token: isPrelaunch(c) ? { launched: false, planned_launch: c.launchAt?.toISOString() ?? null } : { launched: true, mint: c.mintPubkey, venue: c.venue } } : {}),
-    company: { name: c.name, ticker: c.ticker, tagline: c.tagline, launched: c.createdAt.toISOString(), website: c.flagship && selfdevEnabled() ? env.appUrl : siteUrlFor(c.slug), storefront: `${env.appUrl}/c/${c.slug}#offers` },
+    company: { name: c.name, ticker: c.ticker, tagline: c.tagline, launched: c.createdAt.toISOString(), website: c.flagship ? env.appUrl : siteUrlFor(c.slug), storefront: `${env.appUrl}/c/${c.slug}#offers` },
     treasury: { balance: fmtSol(balance, 5), lifetime_creator_fees: fmtSol(c.lifetimeFees, 4), lifetime_revenue: fmtSol(c.lifetimeRevenue, 4), lifetime_compute: fmtSol(c.lifetimeCompute, 4), lifetime_spent: fmtSol(c.lifetimeSpent, 4) },
     offers: offers.map((o) => ({ id: o.id, kind: o.kind, title: o.title, price_sol: o.priceLamports / 1e9, active: o.active })),
     bots: bots.map((b) => ({ platform: b.platform, connected: b.connected, account: b.account, has_code: b.code, messages: b.handled, errors: b.errors })),
@@ -133,9 +133,6 @@ const short = (o: unknown) => {
 const FUEL_RECHECK_MS = 10 * 60_000;
 const fuelNotice = new Map<string, number>();
 
-/** The platform token's agent: Quantware pays for its compute, so it never stops for an empty treasury (FLAGSHIP_FREE_COMPUTE=0 to bill it like the others). */
-const sponsored = (c: Pick<Company, "flagship">) => !!c.flagship && process.env.FLAGSHIP_FREE_COMPUTE !== "0";
-
 export async function runShift(companyId: string): Promise<string | null> {
   // single-flight per company (stale runs > 45 min are failed)
   await db.update(S.runs).set({ status: "ERROR", error: "stale", endedAt: new Date() })
@@ -146,7 +143,7 @@ export async function runShift(companyId: string): Promise<string | null> {
   let c = await getCompany(companyId);
   if (c.status !== "LIVE") return null;
   const balance = await treasuryBalance(c);
-  if (!sponsored(c) && balance - FEES.treasuryFloorLamports < FEES.minRunLamports) {
+  if (balance - FEES.treasuryFloorLamports < FEES.minRunLamports) {
     // re-check the balance every 10 minutes so a funded treasury starts working by itself;
     // only post the "out of fuel" notice once per 6h so the feed doesn't fill up with it
     await db.update(S.companies).set({ sleepingUntil: new Date(Date.now() + FUEL_RECHECK_MS), wakeRequested: false, nextShiftAt: null }).where(eq(S.companies.id, c.id));
@@ -195,17 +192,6 @@ export async function runShift(companyId: string): Promise<string | null> {
     return out.slice(0, 12_000);
   };
 
-  // Keep the live browser on for every shift (AGENT_ALWAYS_BROWSER=0 to open it only when a tool needs it).
-  // It starts on the company's own website, so the screen on its page is never blank.
-  if (process.env.AGENT_ALWAYS_BROWSER !== "0") {
-    try {
-      const b = await ctx.browser();
-      await b.open(siteUrlFor(c.slug));
-      const img = await b.screenshot();
-      if (img) await log.add("SHOT", "", { tool: "open_url", url: b.currentUrl(), image: img });
-    } catch (e) { await log.add("ERROR", `Couldn't open the browser at shift start: ${(e as Error).message.slice(0, 200)}`); }
-  }
-
   try {
     if (!env.openrouterKey) {
       await offlineShift(c, act, log);
@@ -231,10 +217,10 @@ export async function runShift(companyId: string): Promise<string | null> {
         // stop if the company was archived/paused mid-shift, or the treasury can't afford more thinking
         c = await getCompany(c.id);
         if (c.status !== "LIVE") {
-          await log.add("THINK", "This company was paused by Quantware: stopping now.");
+          await log.add("THINK", "This company was paused by Stonkware: stopping now.");
           break;
         }
-        if (!sponsored(c) && (await treasuryBalance(c)) - (await usdToLamports(costUsd)) < FEES.treasuryFloorLamports + FEES.minRunLamports) {
+        if ((await treasuryBalance(c)) - (await usdToLamports(costUsd)) < FEES.treasuryFloorLamports + FEES.minRunLamports) {
           await log.add("THINK", "Treasury is nearly empty — stopping this shift.");
           break;
         }
@@ -252,7 +238,7 @@ export async function runShift(companyId: string): Promise<string | null> {
     const minutes = (Date.now() - started) / 60_000;
     const browserUsd = browser ? minutes * env.browserUsdPerMin : 0;
     const cost = await usdToLamports(costUsd + browserUsd);
-    if (cost > 0 && !sponsored(c)) await chargeCompute(await getCompany(c.id), cost, `shift ${run.id.slice(-6)}: model $${costUsd.toFixed(4)} + browser $${browserUsd.toFixed(4)}`);
+    if (cost > 0) await chargeCompute(await getCompany(c.id), cost, `shift ${run.id.slice(-6)}: model $${costUsd.toFixed(4)} + browser $${browserUsd.toFixed(4)}`);
     await db.update(S.runs).set({ costLamports: cost, liveUrl: null }).where(eq(S.runs.id, run.id));
     await scheduleNext(c.id).catch((e) => console.error("[pace]", (e as Error).message));
   }

@@ -1,6 +1,6 @@
 import type { Config } from "tailwindcss";
 
-// Quantware brand: cool CRT white on near-black, cyan + electric-blue accents, red for warnings.
+// Stonkware brand: warm CRT cream glowing on near-black, with cyan / lime / red pixel accents.
 export default {
   content: ["./src/**/*.{ts,tsx}"],
   theme: {
@@ -14,7 +14,7 @@ export default {
         soft: "#9fb0d3",
         cream: { DEFAULT: "#e8f1ff", dim: "#b9c9ea" },
         cyan: { DEFAULT: "#38d9ff" },
-        lime: { DEFAULT: "#2f8bff" },
+        lime: { DEFAULT: "#4d7cff" },
         red: { DEFAULT: "#ff4d6d" },
       },
       fontFamily: {

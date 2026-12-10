@@ -11,7 +11,6 @@ import { BotsSection, ConnectPanel, PackagesSection } from "@/components/Abiliti
 import LiveView from "@/components/LiveView";
 import PixelIcon from "@/components/PixelIcon";
 import PairLogo from "@/components/PairLogo";
-import VerifyLaunch from "@/components/VerifyLaunch";
 import { findPair, usePairs } from "@/lib/pairs";
 import { Glitch, Reveal } from "@/components/motion";
 import BuyOffer from "@/app/c/[slug]/BuyOffer";
@@ -41,7 +40,7 @@ export default function CompanyView({ slug, embedded = false }: { slug: string; 
   const cfg = useConfig();
   const pairs = usePairs(cfg?.venue === "stonkfun");
   const { data: d, error, reload } = useApi<CompanyDetail>(`/api/companies/${slug}`, 10000);
-  useEffect(() => { if (d && !embedded) document.title = `${d.company.name} ($${d.company.ticker}) — Quantware`; }, [d, embedded]);
+  useEffect(() => { if (d && !embedded) document.title = `${d.company.name} ($${d.company.ticker}) — Stonkware`; }, [d, embedded]);
   if (error && !d) return <div className="wrap py-16"><ErrorBox message={error === "not found" ? "No company with that ticker." : error} onRetry={reload} /></div>;
   if (!d) return <div className="wrap space-y-4 py-10"><Skeleton h={90} /><Skeleton h={80} /><Skeleton h={420} /></div>;
   const c = d.company;
@@ -63,8 +62,6 @@ export default function CompanyView({ slug, embedded = false }: { slug: string; 
             {live && c.mintPubkey && !c.mintPubkey.startsWith("pending-") && (
               <button type="button" title="Copy contract address" onClick={() => navigator.clipboard?.writeText(c.mintPubkey).catch(() => null)} className="hover:text-cream">ca <span className="text-cream">{short(c.mintPubkey)}</span> ⧉</button>
             )}
-            {c.twitter && <a href={c.twitter} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:text-cream"><PixelIcon name="x" size={10} glow={false} />X ↗</a>}
-            {c.telegram && <a href={c.telegram} target="_blank" rel="noreferrer" className="flex items-center gap-1 hover:text-cream"><PixelIcon name="send" size={10} glow={false} />Telegram ↗</a>}
             {c.links.trade && <a href={c.links.trade} target="_blank" rel="noreferrer" className="hover:text-cream">trade ↗</a>}
             {c.links.chart && <a href={c.links.chart} target="_blank" rel="noreferrer" className="hover:text-cream">chart ↗</a>}
             {live && <span className={`flex items-center gap-1.5 ${c.migrated ? "text-lime" : ""}`}>{c.quoteSymbol && <PairLogo pair={qp} symbol={c.quoteSymbol} size={14} />}{c.venue === "StonkFun" ? (c.migrated ? `graduated · Raydium · ${qp?.symbol ?? c.quoteSymbol ?? ""}` : `bonding curve · StonkFun${c.quoteSymbol ? ` · paired with ${qp?.symbol ?? c.quoteSymbol}` : ""}`) : c.migrated ? "graduated · DAMM v2" : "bonding curve · Meteora"}</span>}
@@ -75,16 +72,12 @@ export default function CompanyView({ slug, embedded = false }: { slug: string; 
       </div>
       )}
 
-      {live && !embedded && <VerifyLaunch company={c} sealed={c.sealed} />}
-
       {c.status === "FAILED" && <div className="mt-6"><ErrorBox message={`Launch failed: ${c.launchError}`} /></div>}
       {["PENDING_FUNDING", "LAUNCHING", "PAUSED"].includes(c.status) && (
         <div className="card mt-6 flex items-center gap-3 p-4 font-mono text-[12px] text-soft">
           <span className="text-cyan">●</span>
           <span className="flex-1">{c.status === "PENDING_FUNDING"
-            ? c.sealed
-              ? "Sealed launch: the name, ticker, job and image are encrypted until the coin goes live. Only a commitment to them is public."
-              : "Waiting for the creator's funding transaction to confirm. The token isn't live yet."
+            ? "Waiting for the creator's funding transaction to confirm. The token isn't live yet."
             : c.status === "LAUNCHING"
               ? `Launching the token on-chain (started ${ago(c.createdAt)}). Trading and the agent start once it's live. A launch stuck for more than 30 min is retried or refunded automatically.`
               : "This company is paused. The agent isn't taking shifts right now."}</span>

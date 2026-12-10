@@ -1,9 +1,9 @@
 export type Split = { total: number; company: number; firmware: number; meteora: number };
 export type Config = {
   mode: "mock" | "live";
-  /** where new coins launch: StonkFun (Raydium LaunchLab) or Quantware's own Meteora config */
+  /** where new coins launch: StonkFun (Raydium LaunchLab) or Stonkware's own Meteora config */
   venue?: "stonkfun" | "meteora";
-  /** Quantware's share of creator trading fees on StonkFun, in bps */
+  /** Stonkware's share of creator trading fees on StonkFun, in bps */
   creatorFeeShareBps?: number;
   apiUrl: string;
   cluster?: "devnet" | "mainnet-beta";
@@ -41,15 +41,13 @@ export type HyperliquidBalance = { usd: number; spotUsdc: number; perpValue: num
 export type HyperliquidInfo = { network: "testnet" | "mainnet"; address: string; agentApproved: boolean; balance: HyperliquidBalance | null; explorer: string };
 export type CompanyDetail = {
   company: {
-    id: string; slug: string; name: string; ticker: string; aim: string; tagline: string; twitter: string | null; telegram?: string | null; website?: string; model: string; modelLabel: string;
+    id: string; slug: string; name: string; ticker: string; aim: string; tagline: string; twitter: string | null; model: string; modelLabel: string;
     status: string; launchError: string | null; creatorWallet: string; treasuryPubkey: string; mintPubkey: string; poolAddress: string | null; migrated: boolean; venue?: string | null; quoteMint?: string | null; quoteSymbol?: string | null;
     lifetimeFees: number; lifetimeRevenue: number; lifetimeCompute: number; lifetimeSpent: number; tokensBurned: string;
     sleepingUntil: string | null; lastRunAt: string | null; createdAt: string; balanceLamports: number | null;
     imageUrl: string | null; websiteUrl: string | null; links: { trade: string | null; chart: string | null; treasury: string | null };
     /** Missing on older backends; null when the company has no Hyperliquid account yet. */
     hyperliquid?: HyperliquidInfo | null;
-    /** sealed launch (details were encrypted until launch) */
-    sealed?: boolean;
   };
   offers: Offer[]; feed: FeedItem[]; ledger: LedgerRow[]; shifts: Shift[]; websiteFiles: string[]; ordersDelivered: number; media?: MediaItem[];
   bots?: BotInfo[]; packages?: PackageInfo[]; connectRequests?: ConnectRequest[];
@@ -68,7 +66,7 @@ export type Market = {
   volume24hUsd: number | null; change24h: number | null; pairAddress: string; dex: string; url: string; buys24h: number | null; sells24h: number | null;
 };
 export type Flagship = {
-  id: string; hasImage: boolean; slug: string; name: string; ticker: string; tagline: string; venue: string | null; quoteSymbol?: string | null; quoteMint?: string | null;
+  id: string; hasImage: boolean; slug: string; name: string; ticker: string; tagline: string; venue: string | null;
   status: "prelaunch" | "live"; mint: string | null; treasury: string; balanceLamports: number | null; market: Market | null;
   links: { buy: string; chart: string; chartEmbed: string | null; solscan: string } | null;
   funding: { sharePct: number; lifetimeLamports: number };

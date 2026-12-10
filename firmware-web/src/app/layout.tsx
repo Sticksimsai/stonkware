@@ -14,11 +14,11 @@ import { ConfigProvider } from "@/lib/config";
 import { X_HANDLE, X_URL } from "@/lib/social";
 
 export const metadata: Metadata = {
-  title: "Quantware — sealed, quantum-signed launches",
-  description: "Sealed, post-quantum-signed launches on StonkFun. Every coin is a company run by an AI agent, selling something for the quantum era. Watch it work live.",
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://quantware.app"),
-  openGraph: { type: "website", siteName: "Quantware", title: "Quantware — sealed, quantum-signed launches", description: "Every coin is a company run by an AI agent. Sealed until launch, signed for good.", images: [{ url: "/og-quantware.jpg", width: 1200, height: 630, alt: "Quantware" }] },
-  twitter: { card: "summary_large_image", site: X_HANDLE, creator: X_HANDLE, images: ["/og-quantware.jpg"] },
+  title: "Stonkware — every token is a company",
+  description: "Launch a token that becomes a company. An autonomous AI agent runs it — researches, builds its own website, sells, and spends — funded by its trading fees. Watch it work live.",
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3001"),
+  openGraph: { images: ["/opengraph-image.jpg"] },
+  twitter: { card: "summary_large_image", site: X_HANDLE, creator: X_HANDLE },
 };
 export const viewport: Viewport = { themeColor: "#03050c" };
 
@@ -37,8 +37,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               <div className="wrap flex flex-col gap-4 text-xs text-mute sm:flex-row sm:items-center sm:justify-between">
                 <span className="flex items-center gap-3">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="/brand/qw-mark.png" alt="" width={22} height={22} className="opacity-80" />
-                  <span className="font-pixel text-[11px] tracking-wider">QUANTWARE · sealed, signed, verifiable</span>
+                  <img src="/brand/mark.png" alt="" width={22} height={22} className="opacity-80" />
+                  <span className="font-pixel text-[11px] tracking-wider">STONKWARE · every token is a company</span>
                   <span className="leds"><i className="bg-cyan" /><i className="bg-lime" /><i className="bg-cream" /></span>
                 </span>
                 <span className="flex flex-col gap-2 sm:items-end">

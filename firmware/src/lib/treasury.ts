@@ -1,7 +1,5 @@
 // Treasury operations. The agent has full control; these functions only enforce physics
 // (balance, rent floor, optional caps) and hand every transaction to the isolated signer.
-import { tokenPageUrl } from "./links";
-import { attestLaunch } from "@/lib/pq/attest";
 import { PublicKey } from "@solana/web3.js";
 import { createBurnInstruction, getAssociatedTokenAddressSync } from "@solana/spl-token";
 import { and, eq, gte, inArray, sql, type AnyColumn } from "drizzle-orm";
@@ -87,7 +85,7 @@ export async function launch(companyId: string): Promise<Company> {
   try {
     const uri = c.metadataUri ?? (await uploadMetadata({
       companyId: c.id, image: c.image ?? Buffer.alloc(0), mime: c.imageMime ?? "image/png",
-      name: c.name, symbol: c.ticker, description: c.aim.slice(0, 500), twitter: c.twitter, telegram: c.telegram, website: tokenPageUrl(c.slug),
+      name: c.name, symbol: c.ticker, description: c.aim.slice(0, 500), twitter: c.twitter, website: siteUrlFor(c.slug),
     }));
     await db.update(C).set({ metadataUri: uri }).where(eq(C.id, c.id));
 
@@ -120,11 +118,6 @@ export async function launch(companyId: string): Promise<Company> {
       ? `Launched on StonkFun, paired with ${c.quoteSymbol ?? "its quote token"}. The treasury is the coin's creator, so its share of every trade's fee funds the agent. The agent (${c.modelLabel}) now has full control.`
       : `Launched on Meteora. The treasury is the pool creator — its share of every trade's fee funds the agent from the first trade. The agent (${c.modelLabel}) now has full control.`, sig);
     if (stonk && isLive() && devBuy > 0) await payDevBuy(await getCompany(c.id)).catch((e) => console.error(`[launch] dev buy payout $${c.ticker}:`, (e as Error).message));
-    // post-quantum attestation of the launch details, anchored on-chain (best effort; retried by the scheduler)
-    const live = await getCompany(c.id);
-    await attestLaunch(live).then((a) => emit(c.id, "SYSTEM", "Launch signed (post-quantum)",
-      `The launch details were signed with a hash-based one-time key and anchored on Solana. Digest ${a.digest.slice(0, 16)}…`, a.memoSig))
-      .catch((e) => console.error(`[launch] attestation $${c.ticker}:`, (e as Error).message));
     return getCompany(c.id);
   } catch (e) {
     const msg = e instanceof Error ? e.message : String(e);
@@ -138,7 +131,7 @@ export async function launch(companyId: string): Promise<Company> {
 
 async function payPlatform(c: Company, amount: number, memo: string) {
   if (amount <= 0 || amount < 1_000_000) return; // dust: stays with the company
-  // a share of Quantware's revenue funds the flagship (the platform's own token and its agent)
+  // a share of Stonkware's revenue funds the flagship (the platform's own token and its agent)
   const flagship = await getFlagship();
   const share = flagship && flagship.id !== c.id ? Math.floor((amount * flagshipSharePct()) / 100) : 0;
   const toFlagship = share >= 1_000_000 ? share : 0;
@@ -146,7 +139,7 @@ async function payPlatform(c: Company, amount: number, memo: string) {
   if (toFlagship) {
     const sig = await transferFromTreasury(c.treasurySecretEnc, c.treasuryPubkey, flagship!.treasuryPubkey, toFlagship);
     await record(c.id, "PLATFORM_FEE", -toFlagship, `${memo} → $${flagship!.ticker} treasury`, sig);
-    await creditFlagship(toFlagship, `${flagshipSharePct()}% of Quantware's cut from $${c.ticker}`, sig);
+    await creditFlagship(toFlagship, `${flagshipSharePct()}% of Stonkware's cut from $${c.ticker}`, sig);
   }
   if (toPlatform >= 1_000_000) {
     const sig = await transferFromTreasury(c.treasurySecretEnc, c.treasuryPubkey, env.platformFeeWallet, toPlatform);
@@ -174,7 +167,7 @@ const MIN_CLAIM_LAMPORTS = 2_000_000;
  */
 export async function claimCreatorFees(c: Company): Promise<number> {
   if (c.source === "external") {
-    // launched elsewhere: there's no Quantware pool to claim from (it's funded by platform revenue)
+    // launched elsewhere: there's no Stonkware pool to claim from (it's funded by platform revenue)
     await db.update(C).set({ lastClaimAt: new Date() }).where(eq(C.id, c.id));
     return 0;
   }
@@ -215,7 +208,7 @@ export async function claimCreatorFees(c: Company): Promise<number> {
   if (claimed <= 0) return 0;
   const sig = sigs.at(-1) ?? null;
   await record(c.id, "FEE_CLAIM", claimed, stonk ? `StonkFun creator fees${c.quoteSymbol && c.quoteSymbol !== "SOL" ? ` (${c.quoteSymbol} → SOL)` : ""}` : c.migrated ? "Meteora trading + LP fees" : "Meteora trading fees (creator share)", sig);
-  // Meteora: Quantware is paid directly as the DBC partner (no cut here). StonkFun: Quantware takes CREATOR_FEE_SHARE_BPS.
+  // Meteora: Stonkware is paid directly as the DBC partner (no cut here). StonkFun: Stonkware takes CREATOR_FEE_SHARE_BPS.
   const { platform } = platformCut(claimed, "fees", stonk ? env.creatorFeeShareBps : undefined);
   await payPlatform(c, platform, `${((stonk ? env.creatorFeeShareBps : FEES.platformCreatorFeeBps) / 100).toFixed(0)}% platform share of creator fees`);
   await db.update(C).set({ lifetimeFees: bump(C.lifetimeFees, claimed) }).where(eq(C.id, c.id));

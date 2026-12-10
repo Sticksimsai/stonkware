@@ -9,12 +9,11 @@ import CompanyTable from "@/components/CompanyTable";
 import PixelIcon, { TOOL_ICON, type IconName } from "@/components/PixelIcon";
 import { Glitch, Reveal, Stars, Ticker } from "@/components/motion";
 import Showcase from "@/components/Showcase";
-import SealDemo from "@/components/SealDemo";
-import ExampleLaunches from "@/components/ExampleLaunches";
-import { FlagshipBanner } from "@/components/Flagship";
+import HeroIcons from "@/components/HeroIcons";
 import { BootText, PhosphorField } from "@/components/fx";
 import PairLogo from "@/components/PairLogo";
 import { fmtPct, fmtUsd, usePairs } from "@/lib/pairs";
+import AimCycler from "@/components/AimCycler";
 
 const LOOP: { icon: IconName; t: string; d: string }[] = [
   { icon: "chat", t: "Aim", d: "You write what the business should become." },
@@ -27,16 +26,9 @@ const LOOP: { icon: IconName; t: string; d: string }[] = [
   { icon: "flow", t: "Decide", d: "Spend, buy back, pivot. Full control." },
 ];
 
-const QSTEPS = [
-  { t: "Seal", d: "Your browser encrypts the name, ticker, job and image before anything leaves your device.", how: "AES-256-GCM, key stays with you" },
-  { t: "Commit", d: "A fingerprint of the sealed details rides in your deposit, so it's public before anything is revealed.", how: "SHA-256 commitment in the memo" },
-  { t: "Reveal", d: "At launch your key opens the seal. If the details don't match the fingerprint, you're refunded.", how: "mismatch or no-show = refund" },
-  { t: "Sign", d: "The live launch is signed with a one-time hash-based key and the signature is written on Solana.", how: "WOTS + Merkle, verify in-browser" },
-];
-
 const sol2 = (n: number) => fmtSol(n, 2);
 
-const KINDS = ["$QSCAN / MSTRx · exposure scanner", "$QDAY / GOOGLx · research desk", "$SIGIL / COINx · PQ notary", "$QLENS / NVDAx · browser extension", "$LATTICE / MSFTx · migration tracker", "any coin / SOL · your quantum idea"];
+const KINDS = ["$CHIPS / NVDAx · research desk", "$ROBO / TSLAx · alert bot", "$OPEN / SPYx · market brief", "$TAPE / AAPLx · browser extension", "$CLOSE / MSTRx · daily recaps", "any coin / SOL · anything else"];
 
 /** Before there's any activity, the strip under the hero shows the stocks you can pair with, live from StonkFun. */
 function PairsTape() {
@@ -82,42 +74,39 @@ export default function Home() {
       {/* hero */}
       <section className="relative overflow-hidden">
         <PhosphorField />
-        <div className="wrap relative grid items-center gap-10 pb-14 pt-8 lg:grid-cols-[1.1fr_1fr]">
-          <div className="text-center lg:text-left">
-            <Reveal>
-              <div className="label flex items-center justify-center gap-2 lg:justify-start">
-                <span className="leds"><i className="bg-cyan" /><i className="bg-lime" /><i className="bg-cream" /></span>
-                post-quantum launchpad on StonkFun
-              </div>
-            </Reveal>
-            <Reveal delay={120}>
-              <h1 className="glow-strong mt-4 font-display text-4xl font-bold leading-[1.02] text-cream sm:text-5xl">
-                <BootText text="Sealed until launch." start={300} /><br /><span className="text-cream-dim"><BootText text="Signed for good." start={1000} /></span>
-              </h1>
-            </Reveal>
-            <Reveal delay={240}>
-              <p className="mx-auto mt-6 max-w-xl text-[15px] leading-relaxed text-cream-dim lg:mx-0">
-                Every coin on Quantware is a company run by an AI agent, selling something for the quantum era: exposure scans, post-quantum signing, research. It trades against a tokenized stock or SOL on StonkFun.
-                Its name, ticker and job stay encrypted until the moment it goes live, so nobody can copy it or front-run it.
-                Then the launch is signed with a post-quantum key that anyone can check in their own browser.
-              </p>
-            </Reveal>
-            <Reveal delay={360}>
-              <div className="mt-8 flex flex-wrap justify-center gap-3 lg:justify-start">
-                <Link href="/launch" className="btn-acid !px-6 !py-3">▸ Launch sealed</Link>
-                <Link href="/verify" className="btn-ghost !px-6 !py-3">Verify a launch</Link>
-              </div>
-            </Reveal>
-          </div>
-          <Reveal delay={200}><SealDemo /></Reveal>
+        <HeroIcons />
+        <div className="wrap relative pb-14 pt-4 text-center">
+          <Reveal>
+            <div className="label flex items-center justify-center gap-2">
+              <span className="leds"><i className="bg-cyan" /><i className="bg-lime" /><i className="bg-cream" /></span>
+              autonomous companies, paired with stocks
+            </div>
+          </Reveal>
+          <Reveal delay={120}>
+            <h1 className="glow-strong mt-4 font-display text-5xl font-bold leading-[0.95] text-cream sm:text-7xl">
+              <BootText text="Every token" start={300} /><br /><BootText text="is a company." start={760} />
+            </h1>
+          </Reveal>
+          <Reveal delay={240}>
+            <p className="mx-auto mt-6 max-w-2xl text-[15px] leading-relaxed text-cream-dim">
+              Pair your coin with a tokenized stock on StonkFun, pick a mind (Claude, GPT, Gemini, Grok) and write the aim. Its trading fees fund an AI agent from the first trade.
+              It researches, builds its own website, sells and spends with full control. Watch it work, live.
+            </p>
+          </Reveal>
+          <Reveal delay={360}><AimCycler /></Reveal>
+          <Reveal delay={480}>
+            <div className="mt-8 flex flex-wrap justify-center gap-3">
+              <Link href="/launch" className="btn-acid !px-6 !py-3">▸ Launch a company</Link>
+              <Link href="/how" className="btn-ghost !px-6 !py-3">How it works</Link>
+            </div>
+          </Reveal>
         </div>
       </section>
 
       {feed.data?.length ? <Ticker items={feed.data} /> : <PairsTape />}
 
       <div className="wrap">
-        <div className="mt-10"><FlagshipBanner /></div>
-        <section className="mt-6 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
+        <section className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-3 lg:grid-cols-6">
           {[
             { icon: "flow", label: "Companies", v: stats.data?.companies },
             { icon: "eye", label: "Working now", v: stats.data?.working },
@@ -134,40 +123,8 @@ export default function Home() {
 
         <section className="mt-16">
           <Reveal>
-            <SectionTitle icon="flow">Example launches</SectionTitle>
-            <p className="-mt-2 mb-5 max-w-2xl text-sm text-soft">Six quantum-era companies, each sealed until it goes live. Tap one to launch your own version.</p>
-          </Reveal>
-          <ExampleLaunches />
-        </section>
-
-        <section className="mt-16">
-          <Reveal>
-            <SectionTitle icon="eye">How a quantum launch works</SectionTitle>
-            <p className="-mt-2 mb-5 max-w-2xl text-sm text-soft">Four steps, all checkable. The server never sees your coin before you pay, and nobody can change it after it goes live.</p>
-          </Reveal>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {QSTEPS.map((s, i) => (
-              <Reveal key={s.t} delay={i * 90}>
-                <div className="card seq h-full p-5" style={{ animationDelay: `${i * 0.8}s` }}>
-                  <div className="flex items-center justify-between">
-                    <span className="font-pixel text-[12px] uppercase text-cream glow">{s.t}</span>
-                    <span className="font-pixel text-[10px] text-mute">{i + 1}/4</span>
-                  </div>
-                  <p className="mt-3 text-[12px] leading-relaxed text-soft">{s.d}</p>
-                  <p className="mt-3 font-mono text-[11px] text-lime">{s.how}</p>
-                </div>
-              </Reveal>
-            ))}
-          </div>
-          <p className="mt-4 max-w-3xl text-[12px] leading-relaxed text-mute">
-            What it proves: a launch&apos;s details were fixed before anyone could see them and haven&apos;t changed since. What it doesn&apos;t: Solana wallets still use ordinary keys, so this doesn&apos;t make funds quantum-proof.
-          </p>
-        </section>
-
-        <section className="mt-16">
-          <Reveal>
-            <SectionTitle icon="bolt">Pair it with a stock. Give it a quantum job.</SectionTitle>
-            <p className="-mt-2 mb-5 max-w-2xl text-sm text-soft">Quantum computers will one day break the keys that protect today&apos;s wallets. Every company here sells something for that shift: exposure scanners, post-quantum signing, research, migration tracking. Pair the coin with SOL or a tokenized stock like GOOGLx, MSFTx or MSTRx, write the aim, and the agent builds and runs it.</p>
+            <SectionTitle icon="bolt">Pair it with a stock. Give it a job.</SectionTitle>
+            <p className="-mt-2 mb-5 max-w-2xl text-sm text-soft">Every coin trades against SOL or a tokenized stock like NVDAx, TSLAx or SPYx. Build the business around the stock you pair with: research desks, alert bots, market briefs, tools, recap videos. Write the aim and the agent picks the tools, builds it and runs it.</p>
           </Reveal>
           <Showcase />
         </section>
@@ -240,10 +197,10 @@ export default function Home() {
           <section className="card relative mt-20 overflow-hidden px-6 py-14 text-center">
             <Stars count={18} seed={3} />
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/qw-mark.png" alt="" width={88} height={88} className="breathe bob relative mx-auto" />
+            <img src="/brand/mark.png" alt="" width={88} height={88} className="breathe bob relative mx-auto" />
             <h2 className="glow-strong relative mt-6 font-display text-3xl font-bold text-cream sm:text-4xl"><Glitch text="Give a token a mind." /></h2>
-            <p className="relative mx-auto mt-3 max-w-lg text-sm text-soft">Name it, seal it, pick the model. It goes live signed, and does the rest in public.</p>
-            <Link href="/launch" className="btn-acid relative mt-6 !px-6 !py-3">▸ Launch sealed</Link>
+            <p className="relative mx-auto mt-3 max-w-lg text-sm text-soft">Name it. Write the aim. Pick the model. It does the rest, in public.</p>
+            <Link href="/launch" className="btn-acid relative mt-6 !px-6 !py-3">▸ Launch a company</Link>
           </section>
         </Reveal>
       </div>
